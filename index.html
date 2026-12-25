@@ -2,1138 +2,436 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#FFF5E1"/>
 <title>Ahmad's Food Vault</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet"/>
+<link rel="preload" as="image" href="img/dunes.webp"/>
 <style>
-:root {
-  --bg:#080810;--bg2:#0f0f1a;--bg3:#16161f;--bg4:#1e1e2a;--bg5:#252535;
-  --neon-orange:#ff6b2b;--neon-pink:#ff2d7a;--neon-yellow:#ffe000;
-  --neon-teal:#00e5c4;--neon-purple:#b44fff;
-  --text:#f4f0e8;--text2:#8a8678;--text3:#3e3c48;
-  --radius:12px;
-}
-*{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;}
-.blob{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;opacity:0.12;}
-.blob1{width:400px;height:400px;top:-100px;left:-100px;background:var(--neon-orange);}
-.blob2{width:350px;height:350px;bottom:-80px;right:-80px;background:var(--neon-pink);}
-.blob3{width:300px;height:300px;top:50%;left:60%;background:var(--neon-teal);opacity:0.07;}
-header,.stats-bar,.tabs-wrap,.main,.modal-overlay,.lightbox{position:relative;z-index:1;}
+/* Desert Sand: #FFF5E1 #F4D6A0 #E0A96D #B5674D #5E3023 */
+:root{color-scheme:light;--cream:#FFF5E1;--sand:#F4D6A0;--gold:#E0A96D;--clay:#B5674D;--earth:#5E3023;--ink:#3d170d;--soft:#74412f;--star:#a8432a;--hair:rgba(94,48,35,.2);--pad:20px;--bar:0px;--type:'Bricolage Grotesque',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:#f6e0b9}
+body{color:var(--ink);font:400 16px/1.5 var(--type);min-height:100dvh;padding-bottom:calc(36px + var(--bar) + env(safe-area-inset-bottom));overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:2.5px solid var(--earth);outline-offset:3px}
+[hidden]{display:none!important}
+dialog:focus{outline:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
 
-/* HEADER */
-header{text-align:center;padding:52px 20px 30px;}
-.header-eyebrow{font-family:'Syne',sans-serif;font-size:11px;letter-spacing:6px;text-transform:uppercase;color:var(--neon-orange);font-weight:600;margin-bottom:12px;}
-h1{font-family:'Syne',sans-serif;font-size:clamp(38px,8vw,72px);font-weight:800;line-height:0.95;letter-spacing:-2px;}
-h1 .w1{color:var(--neon-yellow);}h1 .w2{color:var(--text);}
-h1 .w3{color:transparent;-webkit-text-stroke:1.5px var(--neon-pink);}
-.header-sub{font-size:13px;color:var(--text2);margin-top:14px;letter-spacing:2px;}
-.header-line{width:60px;height:3px;background:linear-gradient(to right,var(--neon-orange),var(--neon-pink));border-radius:2px;margin:18px auto 0;}
+/* the ground: rippled sand, with a palm moving somewhere overhead */
+#ground{position:fixed;z-index:-2;inset:0;background:linear-gradient(rgba(255,245,225,.38),rgba(255,240,212,.38)),url(img/sand.webp) 0 0/560px;pointer-events:none}
+#palm{position:fixed;z-index:-1;right:-70px;top:-60px;width:min(150vw,900px);aspect-ratio:1;background:url(img/palm.webp) 0 0/100%;opacity:.42;transform-origin:96% 4%;pointer-events:none;will-change:transform;animation:sway 11s ease-in-out infinite alternate}
+@keyframes sway{0%{transform:rotate(-2.2deg) scale(1)}45%{transform:rotate(1.2deg) scale(1.012)}70%{transform:rotate(.2deg) scale(1.004)}100%{transform:rotate(3deg) scale(1.02)}}
+.asleep #palm{animation-play-state:paused}
 
-/* STATS */
-.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);max-width:700px;margin:0 auto 36px;padding:0 16px;gap:8px;}
-.stat-item{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--radius);padding:14px 8px;text-align:center;}
-.stat-num{display:block;font-family:'Syne',sans-serif;font-size:26px;font-weight:700;line-height:1;}
-.stat-num.s1{color:var(--neon-orange);}
-.stat-num.s2{color:var(--neon-teal);}
-.stat-num.s3{color:var(--neon-yellow);}
-.stat-num.s4{color:var(--neon-purple);}
-.stat-num.s5{color:var(--neon-pink);}
-.stat-lbl{display:block;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-top:4px;}
+/* the view */
+#view{position:absolute;z-index:-1;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 400px);background:linear-gradient(#FFF5E1,#fbe3b9 34%,#f4cf97);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+#view::after{content:'';position:absolute;inset:calc(env(safe-area-inset-top) + 74px) 0 0;background:url(img/dunes.webp) 50% 0/max(100%,430px) auto no-repeat}
+.top{display:flex;align-items:center;gap:2px;padding-top:calc(env(safe-area-inset-top) + 14px);padding-right:10px}
+.top h1{font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.035em;margin-right:auto}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
+#sync{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 6px;font-size:14px;font-weight:500}
+#sync i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+#sync.ok i{background:#4f8a3c}#sync.ok span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#sync.err i{background:#c1301c}
 
-/* TABS */
-.tabs-wrap{display:flex;justify-content:center;gap:6px;padding:0 16px;margin-bottom:28px;flex-wrap:wrap;}
-.tab-btn{background:var(--bg2);border:1px solid var(--bg4);color:var(--text2);font-family:'Syne',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;padding:9px 18px;border-radius:30px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px;text-transform:uppercase;}
-.tab-btn:hover{color:var(--text);border-color:var(--bg5);}
-.tab-btn.t-restaurants.active{background:rgba(255,107,43,.12);border-color:var(--neon-orange);color:var(--neon-orange);}
-.tab-btn.t-desserts.active{background:rgba(255,45,122,.12);border-color:var(--neon-pink);color:var(--neon-pink);}
-.tab-btn.t-cafes.active{background:rgba(255,224,0,.10);border-color:var(--neon-yellow);color:var(--neon-yellow);}
-.tab-btn.t-street.active{background:rgba(0,229,196,.10);border-color:var(--neon-teal);color:var(--neon-teal);}
-.tab-btn.t-caterers.active{background:rgba(180,79,255,.12);border-color:var(--neon-purple);color:var(--neon-purple);}
+/* the table: the last places you ate */
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:44px 0 0}
+.deck::-webkit-scrollbar{display:none}
+.deck::before,.deck::after{content:'';flex:none;width:max(12vw,calc(50% - 190px))}
+.place{--p:0;--q:max(var(--p),calc(var(--p)*-1));position:relative;flex:none;width:min(76vw,380px);scroll-snap-align:center;text-align:center;display:block}
+.place .plate{width:112%;margin:0 -6%;transform:translateY(calc(var(--q)*34px)) translateX(calc(var(--p)*-13%)) rotate(calc(var(--p)*13deg)) scale(calc(1 - var(--q)*.24));will-change:transform}
+.place .txt{display:block;opacity:calc(1 - var(--q)*1.5);transform:translateX(calc(var(--p)*-46px));margin-top:-16px}
+.place b{display:block;font-size:clamp(38px,11.4vw,54px);line-height:.94;font-weight:800;font-stretch:84%;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:break-word}
+.place small{display:block;font-size:16px;font-weight:500;color:var(--soft);margin-top:9px}
 
-/* MAIN */
-.main{max-width:960px;margin:0 auto;padding:0 16px 80px;}
-.section{display:none;}.section.active{display:block;}
+/* a plate: a dish made in Blender, or your own photo served on one */
+.plate{display:block;position:relative;aspect-ratio:1}
+.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.plate.own img.pic{inset:20.5%;width:59%;height:59%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(20,6,2,.5),inset 0 4px 14px #000}
+.plate.own::after{content:'';position:absolute;inset:20.5%;border-radius:50%;box-shadow:inset 0 5px 14px rgba(20,6,2,.55),inset 0 0 0 1px rgba(20,6,2,.35);pointer-events:none}
 
-/* FILTER ROW */
-.filter-row{display:flex;gap:10px;margin-bottom:22px;align-items:center;justify-content:space-between;flex-wrap:wrap;}
-.filter-pills{display:flex;gap:6px;flex-wrap:wrap;}
-.pill{padding:6px 14px;border-radius:20px;font-size:11px;letter-spacing:1px;cursor:pointer;border:1px solid transparent;transition:all .18s;font-weight:500;text-transform:uppercase;}
-.pill.all{background:var(--bg3);border-color:var(--bg5);color:var(--text2);}
-.pill.been{background:rgba(0,229,196,.08);border-color:rgba(0,229,196,.2);color:#00e5c4;}
-.pill.want{background:rgba(255,224,0,.08);border-color:rgba(255,224,0,.2);color:#ffe000;}
-.pill.regular{background:rgba(255,107,43,.08);border-color:rgba(255,107,43,.2);color:#ff6b2b;}
-.pill.wouldnt{background:rgba(255,45,122,.08);border-color:rgba(255,45,122,.2);color:#ff2d7a;}
-.pill.active-filter,.pill:hover{filter:brightness(1.4);border-color:currentColor;}
-.add-btn{background:var(--bg3);border:1px solid var(--bg5);color:var(--text);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;padding:9px 20px;border-radius:8px;cursor:pointer;transition:all .2s;text-transform:uppercase;display:flex;align-items:center;gap:6px;}
-.add-btn:hover{background:var(--bg4);}
+/* finding a place */
+.tabs{position:sticky;top:0;z-index:20;margin-top:26px}
+.tabs.stuck{padding-top:env(safe-area-inset-top);background:rgba(248,226,186,.8);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 1px 0 var(--hair)}
+.tabs .wrap{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tab{position:relative;flex:none;min-height:52px;font-size:19px;font-weight:600;letter-spacing:-.02em;color:var(--soft);white-space:nowrap}
+.tab sup{font-size:12px;font-weight:600;margin-left:3px;line-height:0;font-variant-numeric:tabular-nums}
+.tab[aria-selected=true]{color:var(--ink);font-weight:800}
+.tab[aria-selected=true]::after{content:'';position:absolute;left:0;right:0;bottom:6px;height:3px;border-radius:2px;background:var(--clay)}
+.find{display:flex;gap:10px;margin-top:14px}
+.search{flex:1;min-width:0;height:48px;padding:0 18px;border:0;border-radius:24px;background:rgba(255,248,234,.82);box-shadow:inset 0 0 0 1px var(--hair);font-size:16px;-webkit-appearance:none;appearance:none}
+.search::placeholder,.field::placeholder{color:#8a5843;opacity:1}
+.btn{min-height:48px;padding:0 22px;border-radius:24px;font-weight:700;white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--hair)}
+.btn:active,.dish:active{transform:scale(.97)}
+.btn.go{background:linear-gradient(#74402f,#4d2519);color:var(--cream);box-shadow:inset 0 1px 0 rgba(255,225,180,.35),0 8px 20px rgba(94,48,35,.32)}
+.btn:disabled{opacity:.6}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px calc(var(--pad)*-1) 0;padding:0 var(--pad)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 15px;border-radius:20px;font-size:15px;font-weight:500;background:rgba(255,248,234,.55);box-shadow:inset 0 0 0 1px var(--hair)}
+.chip[aria-pressed=true],.chip[aria-checked=true]{background:var(--earth);color:var(--cream);box-shadow:none}
 
-/* GRID */
-.entries-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+/* everything, plated */
+.spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:4px;align-items:start}
+.dish{display:block;width:100%;text-align:center;transition:transform .16s}
+.dish .plate{width:112%;margin:-2% -6% -5%}
+.dish b{display:block;font-size:19px;line-height:1.12;font-weight:750;letter-spacing:-.025em;overflow-wrap:break-word;text-wrap:balance}
+.dish small{display:block;font-size:14.5px;line-height:1.35;color:var(--soft);margin-top:4px;overflow-wrap:break-word}
+.stars{display:inline-block;letter-spacing:.05em;line-height:1;background:linear-gradient(90deg,var(--star) var(--r),rgba(94,48,35,.24) var(--r));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.dish .stars{font-size:15px;margin-top:6px}
+@media(min-width:700px){:root{--pad:36px}.spread{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 22px}#view{height:520px}.top h1{font-size:36px}.tabs .wrap{gap:32px}}
+.empty{text-align:center;padding:4px 0 30px;max-width:340px;margin:0 auto}
+.empty .plate{width:min(270px,70vw);margin:0 auto -10px}
+.empty h2{font-size:28px;line-height:1.05;font-weight:800;letter-spacing:-.035em}
+.empty p{color:var(--soft);margin:8px 0 18px}
 
-/* CARD */
-.entry-card{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--radius);overflow:hidden;transition:transform .2s,border-color .2s;position:relative;}
-.entry-card:hover{transform:translateY(-3px);border-color:var(--bg5);}
-.entry-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
-.entry-card.been::after{background:linear-gradient(to right,transparent,#00e5c4,transparent);}
-.entry-card.want::after{background:linear-gradient(to right,transparent,#ffe000,transparent);}
-.entry-card.regular::after{background:linear-gradient(to right,transparent,#ff6b2b,transparent);}
-.entry-card.wouldnt::after{background:linear-gradient(to right,transparent,#ff2d7a,transparent);}
+/* sheets */
+dialog{margin:auto;border:0;color:var(--ink);background:var(--cream);width:min(560px,100%);max-width:100%;max-height:min(92dvh,900px);overflow:auto;overscroll-behavior:contain;border-radius:28px}
+dialog::backdrop{background:rgba(61,23,13,.55)}
+@media(max-width:620px){dialog{margin:auto 0 0;border-radius:28px 28px 0 0}#place-sheet{height:100dvh;max-height:100dvh;border-radius:0}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .3s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{translate:0 46px;opacity:0}}
+ .deck .place:first-of-type .plate{animation:serve .9s cubic-bezier(.16,1,.3,1) backwards}@keyframes serve{from{translate:0 -40px;rotate:-24deg;opacity:0}}}
+@media(prefers-reduced-motion:reduce){#palm{animation:none}}
+.sheet{padding:16px var(--pad) max(26px,calc(env(safe-area-inset-bottom) + 14px))}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.head h2{font-size:28px;line-height:1.08;font-weight:800;letter-spacing:-.035em;overflow-wrap:anywhere}
+.lbl{display:block;font-size:15px;font-weight:600;margin:18px 0 7px}
+.field{width:100%;min-height:50px;padding:12px 15px;border:0;border-radius:14px;background:#fae7c6;box-shadow:inset 0 0 0 1px rgba(94,48,35,.16);font-size:16px;-webkit-appearance:none;appearance:none}
+textarea.field{min-height:96px;line-height:1.45;resize:vertical;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick .chip{background:#fae7c6}.pick .chip[aria-checked=true]{background:var(--earth)}
+.rate{display:flex;align-items:center;gap:2px;margin-left:-5px}
+.rate button{width:46px;height:46px;font-size:31px;line-height:1;position:relative}
+.rate output{font-weight:700;margin-left:8px;font-size:17px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;align-items:center}
+.row .btn{flex:1}
+.items{list-style:none}.items li{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--hair)}
+.items li span{flex:1;overflow-wrap:anywhere}.items li em{font-style:normal;color:var(--soft);font-variant-numeric:tabular-nums}
+.items.sum li:last-child{border:0;font-weight:700}
+.addrow{display:grid;grid-template-columns:1fr 84px 50px;gap:8px;margin-top:10px}
+.addrow .btn{padding:0;border-radius:14px;min-height:50px;font-size:24px;font-weight:500}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px}
+.thumbs span{position:relative;width:84px;height:84px}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.thumbs button{position:absolute;right:-8px;top:-8px;width:32px;height:32px;border-radius:50%;background:var(--earth);color:var(--cream);display:grid;place-items:center}
+.thumbs button svg{width:16px;height:16px;stroke-width:2.4}
+.thumbs label{width:84px;height:84px;border-radius:14px;display:grid;place-items:center;background:#fae7c6;box-shadow:inset 0 0 0 1.5px var(--hair);cursor:pointer}
+.act{position:sticky;bottom:calc(-1*max(26px,env(safe-area-inset-bottom) + 14px));margin:22px calc(var(--pad)*-1) 0;padding:12px var(--pad) max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--cream) 22%)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 
-/* PHOTO STRIP */
-.card-photos{display:flex;gap:4px;padding:4px;background:var(--bg3);overflow-x:auto;scrollbar-width:none;}
-.card-photos:empty{display:none;}
-.card-photos::-webkit-scrollbar{display:none;}
-.thumb{width:70px;height:70px;object-fit:cover;border-radius:7px;cursor:pointer;flex-shrink:0;transition:transform .15s,opacity .15s;}
-.thumb:hover{transform:scale(1.05);opacity:0.9;}
-.thumb-add{width:70px;height:70px;border-radius:7px;border:1.5px dashed var(--bg5);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--text3);font-size:22px;transition:all .2s;background:var(--bg2);}
-.thumb-add:hover{border-color:var(--neon-orange);color:var(--neon-orange);}
-.thumb-input{display:none;}
-
-.card-body{padding:14px;}
-.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;}
-.card-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text);line-height:1.2;flex:1;}
-.card-actions{display:flex;gap:4px;transition:opacity .2s;}
-
-.card-act-btn{background:var(--bg3);border:1px solid var(--bg4);color:var(--text3);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
-.card-act-btn:hover{color:var(--text);border-color:var(--bg5);}
-.card-act-btn.del:hover{color:var(--neon-pink);border-color:rgba(255,45,122,.3);}
-.card-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;}
-.status-badge{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 9px;border-radius:20px;font-weight:600;display:inline-flex;align-items:center;gap:4px;}
-.status-badge.been{background:rgba(0,229,196,.12);color:#00e5c4;}
-.status-badge.want{background:rgba(255,224,0,.1);color:#ffe000;}
-.status-badge.regular{background:rgba(255,107,43,.12);color:#ff6b2b;}
-.status-badge.wouldnt{background:rgba(255,45,122,.12);color:#ff2d7a;}
-.status-dot{width:4px;height:4px;border-radius:50%;background:currentColor;}
-.price-badge{font-size:11px;color:var(--text2);background:var(--bg3);border:1px solid var(--bg4);padding:2px 8px;border-radius:6px;}
-.card-location{font-size:12px;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:5px;}
-.card-location::before{content:'📍';font-size:11px;}
-.card-rating{display:flex;gap:2px;margin-bottom:8px;}
-.card-date-line{font-size:11px;color:var(--text2);margin-bottom:6px;}
-.star{font-size:14px;color:var(--text3);cursor:pointer;transition:color .1s;}
-.star.filled{color:var(--neon-yellow);}
-.star:hover{color:var(--neon-yellow);}
-.star-wrap{position:relative;display:inline-block;cursor:pointer;line-height:1;}
-.star-bg{color:var(--text3);}
-.star-fill{position:absolute;top:0;left:0;overflow:hidden;color:var(--neon-yellow);pointer-events:none;}
-.star-fill.half{width:50%;}
-.star-fill.full{width:100%;}
-.card-ordered{font-size:12px;color:var(--text2);margin-bottom:8px;padding:7px 10px;background:var(--bg3);border-radius:8px;border:1px solid var(--bg4);display:flex;align-items:flex-start;gap:6px;}
-
-/* ITEMIZED FOOD DISPLAY (card) */
-.card-items{background:var(--bg3);border:1px solid var(--bg4);border-radius:8px;padding:8px 10px;margin-bottom:8px;}
-.card-item-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);padding:3px 0;}
-.ci-name{flex:1;}
-.ci-cal{color:var(--neon-orange);font-weight:600;flex-shrink:0;margin-left:8px;}
-.card-item-total{display:flex;justify-content:flex-end;font-size:12px;font-weight:700;color:var(--neon-yellow);margin-top:5px;padding-top:5px;border-top:1px solid var(--bg4);}
-
-/* FOOD ITEM BUILDER (modal) */
-.food-items-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
-.food-item-row{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--bg4);border-radius:8px;padding:8px 10px;}
-.food-item-row .fir-name{flex:1;font-size:13px;color:var(--text);}
-.food-item-row .fir-cal{font-size:12px;color:var(--neon-orange);font-weight:600;flex-shrink:0;}
-.food-item-row .fir-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:2px 4px;flex-shrink:0;}
-.food-item-row .fir-del:hover{color:var(--neon-pink);}
-.food-item-add-row{display:flex;gap:8px;}
-.food-item-add-btn{background:var(--neon-teal);border:none;color:#06231f;font-size:18px;font-weight:700;width:42px;border-radius:8px;cursor:pointer;flex-shrink:0;transition:all .15s;}
-.food-item-add-btn:hover{filter:brightness(1.1);}
-.food-items-total{text-align:right;font-size:12.5px;font-weight:700;color:var(--neon-yellow);margin-top:6px;}
-.card-ordered::before{content:'🍽️';font-size:12px;flex-shrink:0;margin-top:1px;}
-.card-thoughts{font-size:13px;color:var(--text2);line-height:1.6;font-style:italic;border-top:1px solid var(--bg4);padding-top:9px;margin-top:4px;}
-
-.empty-state{grid-column:1/-1;text-align:center;padding:64px 20px;color:var(--text3);}
-.empty-icon{font-size:40px;margin-bottom:12px;opacity:0.4;}
-.empty-state p{font-size:13px;letter-spacing:1px;text-transform:uppercase;font-family:'Syne',sans-serif;}
-
-/* LIGHTBOX */
-.lightbox{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.95);align-items:center;justify-content:center;flex-direction:column;}
-.lightbox.open{display:flex;}
-.lightbox-img{max-width:94vw;max-height:78vh;object-fit:contain;border-radius:10px;}
-.lightbox-nav{display:flex;align-items:center;gap:24px;margin-top:16px;}
-.lb-btn{background:var(--bg3);border:1px solid var(--bg4);color:var(--text2);width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
-.lb-btn:hover{border-color:var(--neon-orange);color:var(--neon-orange);}
-.lb-close{position:fixed;top:20px;right:20px;background:var(--bg3);border:1px solid var(--bg4);color:var(--text2);width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:501;}
-.lb-close:hover{border-color:var(--neon-pink);color:var(--neon-pink);}
-.lb-counter{font-size:13px;color:var(--text2);font-family:'Syne',sans-serif;letter-spacing:2px;}
-.lb-del{background:rgba(255,45,122,.1);border:1px solid rgba(255,45,122,.2);color:var(--neon-pink);width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
-.lb-del:hover{background:rgba(255,45,122,.2);}
-
-/* MODAL */
-.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;}
-.modal-overlay.open{display:flex;}
-.modal{background:var(--bg2);border:1px solid var(--bg5);border-radius:16px;padding:28px 26px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;animation:mIn .25s cubic-bezier(.34,1.3,.64,1) forwards;}
-@keyframes mIn{from{opacity:0;transform:scale(.88) translateY(24px)}to{opacity:1;transform:scale(1) translateY(0)}}
-.modal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text);margin-bottom:22px;text-transform:uppercase;letter-spacing:1px;}
-.modal-title span{color:var(--neon-orange);}
-.form-group{margin-bottom:14px;}
-.form-label{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;font-weight:500;font-family:'Syne',sans-serif;}
-.form-input,.form-select,.form-textarea{width:100%;background:var(--bg3);border:1px solid var(--bg4);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 14px;transition:border-color .2s;outline:none;}
-.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--bg5);}
-.form-select option{background:var(--bg3);}
-.form-textarea{resize:vertical;min-height:72px;line-height:1.6;}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.rating-input{display:flex;gap:6px;}
-.rating-star{font-size:22px;color:var(--text3);cursor:pointer;transition:color .1s;user-select:none;}
-.rating-star.filled{color:var(--neon-yellow);}
-
-/* PHOTO UPLOAD IN MODAL */
-.photo-upload-area{border:1.5px dashed var(--bg5);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
-.photo-upload-area:hover{border-color:var(--neon-orange);}
-.photo-upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
-.pua-icon{font-size:28px;margin-bottom:6px;}
-.pua-text{font-size:12px;color:var(--text2);}
-.modal-photo-previews{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-.modal-thumb-wrap{position:relative;width:64px;height:64px;}
-.modal-thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;}
-.modal-thumb-del{position:absolute;top:-6px;right:-6px;background:var(--neon-pink);border:none;color:#fff;width:18px;height:18px;border-radius:50%;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
-
-.modal-actions{display:flex;gap:10px;margin-top:20px;}
-.btn-save{flex:1;background:var(--neon-orange);border:none;color:#000;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;padding:12px;border-radius:8px;cursor:pointer;transition:all .2s;letter-spacing:1px;text-transform:uppercase;}
-.btn-save:hover{background:#ff8550;}
-.btn-cancel{background:var(--bg3);border:1px solid var(--bg4);color:var(--text2);font-family:'Syne',sans-serif;font-size:13px;font-weight:600;padding:12px 20px;border-radius:8px;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:1px;}
-.btn-cancel:hover{border-color:var(--bg5);color:var(--text);}
-
-/* VISIT LOG */
-.visit-count-chip{
-  display:inline-flex;align-items:center;gap:5px;
-  font-size:11px;padding:3px 10px;border-radius:20px;
-  background:rgba(255,107,43,.15);color:var(--neon-orange);
-  border:1px solid rgba(255,107,43,.35);font-weight:600;
-  cursor:pointer;transition:all .2s;
-}
-.visit-count-chip:hover{background:rgba(255,107,43,.25);border-color:var(--neon-orange);}
-.visit-count-chip .vc-icon{font-size:12px;}
-
-.add-visit-btn{
-  width:100%;margin-top:10px;
-  background:rgba(255,107,43,.08);
-  border:1px solid rgba(255,107,43,.3);
-  color:var(--neon-orange);
-  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
-  letter-spacing:1px;text-transform:uppercase;
-  padding:10px 14px;border-radius:10px;cursor:pointer;
-  transition:all .2s;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-}
-.add-visit-btn:hover{background:rgba(255,107,43,.18);border-color:var(--neon-orange);box-shadow:0 0 16px rgba(255,107,43,.15);}
-.add-visit-btn .av-icon{font-size:14px;}
-
-.visits-toggle{
-  width:100%;background:none;border:none;
-  color:var(--text2);font-family:'DM Sans',sans-serif;
-  font-size:11px;padding:6px 2px 0;cursor:pointer;
-  transition:color .15s;text-align:left;letter-spacing:.5px;
-  display:flex;align-items:center;gap:5px;
-}
-.visits-toggle:hover{color:var(--text);}
-.visits-toggle .vt-arrow{font-size:10px;transition:transform .2s;}
-.visits-list{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
-.visit-item{background:var(--bg3);border:1px solid var(--bg4);border-radius:8px;padding:10px 12px;margin-bottom:6px;}
-.visit-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
-.visit-date{font-size:11px;color:var(--text2);font-weight:500;}
-.visit-rating{display:flex;gap:2px;}
-.visit-star{font-size:12px;color:var(--text3);}
-.visit-star.filled{color:var(--neon-yellow);}
-.visit-ordered{font-size:12px;color:var(--text2);line-height:1.5;margin-top:4px;white-space:pre-line;}
-.visit-notes{font-size:12px;color:var(--text3);font-style:italic;margin-top:4px;}
-
-.visit-actions{display:flex;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--bg4);}
-.visit-action-btn{flex:1;background:var(--bg4);border:1px solid var(--bg5);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;padding:7px;border-radius:7px;cursor:pointer;transition:all .15s;text-align:center;}
-.visit-action-btn:hover{color:var(--text);border-color:var(--neon-teal);background:rgba(0,255,200,.05);}
-.visit-action-btn.del{color:var(--text3);}
-.visit-action-btn.del:hover{color:var(--neon-pink);border-color:var(--neon-pink);background:rgba(255,45,122,.05);}
-
-::-webkit-scrollbar{width:5px;}
-::-webkit-scrollbar-track{background:var(--bg);}
-::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px;}
-.backup-bar{max-width:960px;margin:0 auto;padding:10px 16px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1;}
-.sync-status{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px;}
-.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);}
-.sync-dot.ok{background:var(--neon-teal);}
-.sync-dot.err{background:var(--neon-pink);}
-.sync-dot.loading{background:var(--neon-yellow);animation:pulse .8s infinite;}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
-.backup-btn{background:var(--bg2);border:1px solid var(--bg4);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:11px;padding:6px 14px;border-radius:20px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
-.backup-btn:hover{border-color:var(--neon-orange);color:var(--neon-orange);}
+/* one place */
+#place-sheet .stage{position:relative;height:calc(env(safe-area-inset-top) + 352px);background:linear-gradient(#FFF5E1,#fbe3b9 34%,#f4cf97);overflow:hidden}
+#place-sheet .stage::before{content:'';position:absolute;inset:calc(env(safe-area-inset-top) + 40px) 0 0;background:url(img/dunes.webp) 50% 0/max(100%,560px) auto no-repeat}
+#place-sheet .stage::after{content:'';position:absolute;inset:auto 0 0;height:96px;background:linear-gradient(transparent,var(--cream));pointer-events:none;z-index:2}
+#place-sheet .stage .plate{position:absolute;z-index:3;width:min(350px,88vw);left:50%;margin-left:calc(min(350px,88vw)/-2);bottom:-14px}
+.shots{position:absolute;inset:0;z-index:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.shots::-webkit-scrollbar{display:none}
+.shots button{flex:none;width:100%;height:100%;scroll-snap-align:start}
+.shots img{width:100%;height:100%;object-fit:cover;display:block}
+.stage .n{position:absolute;z-index:3;right:16px;bottom:62px;padding:3px 11px;border-radius:14px;background:rgba(61,23,13,.72);color:var(--cream);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.round{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 12px);width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,245,225,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 4px 16px rgba(61,23,13,.22)}
+.body{position:relative;z-index:2;padding:0 var(--pad) max(30px,calc(env(safe-area-inset-bottom) + 18px));margin-top:-8px}
+.body h2{font-size:clamp(42px,12.6vw,58px);line-height:.92;font-weight:800;font-stretch:84%;letter-spacing:-.045em;overflow-wrap:break-word;text-wrap:balance}
+.body .where{font-size:17px;color:var(--soft);margin-top:10px;font-weight:500}
+.body h3{font-size:18px;font-weight:750;letter-spacing:-.02em;margin:26px 0 5px}
+.body p.t{white-space:pre-line;overflow-wrap:anywhere;font-size:17px}
+.body .note{color:var(--soft);font-size:15px}
+.body .rate{margin-top:8px}.body .big{font-size:27px;margin-top:14px}
+.visit{padding:14px 0;border-bottom:1px solid var(--hair)}
+.visit .row{justify-content:space-between}.visit b{font-weight:700}.visit .stars{font-size:16px}
+.link{min-height:44px;padding:0 12px;margin:0 -12px;font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
+.warn{color:#a32414}
+.menu .btn{width:100%;margin-top:10px;text-align:left}
+#shot{width:100%;height:100dvh;max-height:100dvh;border-radius:0;background:#1d0a05;color:var(--cream);overflow:hidden}
+#shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#shot .round{color:var(--ink)}
+#shot .btn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 22px);background:rgba(61,23,13,.85);color:var(--cream)}
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(20px + var(--bar) + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:13px 20px;border-radius:26px;background:var(--ink);color:var(--cream);font-weight:600;box-shadow:0 12px 34px rgba(61,23,13,.4);border:0;margin:0;inset:auto auto calc(20px + var(--bar) + env(safe-area-inset-bottom)) 50%}
 </style>
 </head>
 <body>
-<div class="blob blob1"></div>
-<div class="blob blob2"></div>
-<div class="blob blob3"></div>
-
-<header>
-  <p class="header-eyebrow">Ahmad's Food Diary</p>
-  <h1><span class="w1">Food</span> <span class="w2">&</span> <span class="w3">Places</span></h1>
-  <p class="header-sub">Restaurants · Desserts · Cafes · Street Food · Caterers</p>
-  <div class="header-line"></div>
+<div id="ground"></div><div id="palm"></div><div id="view"></div>
+<header class="wrap top">
+  <h1>Food &amp; Places</h1>
+  <button id="sync" class="load"><i></i><span role="status">Loading</span></button>
+  <button class="icon" id="menu-btn" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
 </header>
+<section class="deck" id="deck" aria-label="Where you ate last"></section>
+<nav class="tabs" id="tabs"><div class="wrap" role="tablist" aria-label="Kind of place"></div></nav>
+<main class="wrap">
+  <div class="find"><input class="search" id="search" type="search" placeholder="Search places, areas or dishes" aria-label="Search places, areas or dishes" autocomplete="off"/><button class="btn go" id="add">Add</button></div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</main>
 
-<div class="backup-bar">
-  <div class="sync-status"><div class="sync-dot loading" id="sync-dot"></div><span id="sync-label">Connecting...</span></div>
-  <div style="display:flex;gap:8px;">
-    <button class="backup-btn" onclick="exportData()">⬇ Export</button>
-    <button class="backup-btn" onclick="document.getElementById('import-input').click()">⬆ Import</button>
-    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)"/>
-  </div>
-</div>
-
-<div class="stats-bar">
-  <div class="stat-item"><span class="stat-num s1" id="st-total">0</span><span class="stat-lbl">Total</span></div>
-  <div class="stat-item"><span class="stat-num s2" id="st-been">0</span><span class="stat-lbl">Visited</span></div>
-  <div class="stat-item"><span class="stat-num s3" id="st-want">0</span><span class="stat-lbl">Want to Go</span></div>
-  <div class="stat-item"><span class="stat-num s4" id="st-regular">0</span><span class="stat-lbl">Regulars</span></div>
-  <div class="stat-item"><span class="stat-num s5" id="st-wouldnt">0</span><span class="stat-lbl">Won't Return</span></div>
-</div>
-
-<div class="tabs-wrap">
-  <button class="tab-btn t-restaurants active" onclick="switchTab('restaurants',this)"><span>🍽️</span> Restaurants</button>
-  <button class="tab-btn t-desserts"           onclick="switchTab('desserts',this)"><span>🍰</span> Desserts</button>
-  <button class="tab-btn t-cafes"              onclick="switchTab('cafes',this)"><span>☕</span> Cafes</button>
-  <button class="tab-btn t-street"             onclick="switchTab('street',this)"><span>🌮</span> Street Food</button>
-  <button class="tab-btn t-caterers"           onclick="switchTab('caterers',this)"><span>🤌</span> Caterers</button>
-  <button class="tab-btn t-homemade"           onclick="switchTab('homemade',this)"><span>🧁</span> Homemade</button>
-  <button class="tab-btn t-overseas"           onclick="switchTab('overseas',this)"><span>🌍</span> Overseas</button>
-</div>
-
-<div class="main">
-  <div id="sec-restaurants" class="section active"></div>
-  <div id="sec-desserts"    class="section"></div>
-  <div id="sec-cafes"       class="section"></div>
-  <div id="sec-street"      class="section"></div>
-  <div id="sec-caterers"    class="section"></div>
-  <div id="sec-homemade"    class="section"></div>
-  <div id="sec-overseas"    class="section"></div>
-</div>
-
-<!-- LIGHTBOX -->
-<div class="lightbox" id="lightbox">
-  <button class="lb-close" onclick="closeLightbox()">✕</button>
-  <img class="lightbox-img" id="lb-img" src="" alt=""/>
-  <div class="lightbox-nav">
-    <button class="lb-btn" onclick="lbNav(-1)">&#8249;</button>
-    <span class="lb-counter" id="lb-counter">1 / 1</span>
-    <button class="lb-btn" onclick="lbNav(1)">&#8250;</button>
-    <button class="lb-del" onclick="lbDelete()" title="Delete photo">🗑</button>
-  </div>
-</div>
-
-<!-- VISIT MODAL -->
-<div class="modal-overlay" id="visit-modal">
-  <div class="modal">
-    <p class="modal-title" id="visit-modal-title">Log <span id="visit-modal-place">Visit</span></p>
-    <input type="hidden" id="visit-entry-id"/>
-    <input type="hidden" id="visit-entry-cat"/>
-    <input type="hidden" id="visit-edit-id"/>
-    <div class="form-group">
-      <label class="form-label" id="visit-date-label">Date of Visit</label>
-      <input class="form-input" id="visit-date" type="date"/>
-    </div>
-    <div class="form-group">
-      <label class="form-label" id="visit-items-label">Food Items &amp; Calories</label>
-      <div class="food-items-list" id="visit-food-items-list"></div>
-      <div class="food-item-add-row">
-        <input class="form-input" id="vfi-name" type="text" placeholder="Dish name..." style="flex:2;" onkeydown="if(event.key==='Enter'){event.preventDefault();addVisitFoodItem();}"/>
-        <input class="form-input" id="vfi-cal" type="number" inputmode="numeric" placeholder="kcal" style="flex:1;max-width:90px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addVisitFoodItem();}"/>
-        <button class="food-item-add-btn" onclick="addVisitFoodItem()">+</button>
-      </div>
-      <div class="food-items-total" id="visit-food-items-total"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Rating This Visit</label>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <div class="rating-input" id="visit-rating-input" style="gap:2px;"></div>
-        <span id="visit-rating-display" style="font-size:13px;color:var(--neon-yellow);min-width:24px;">0</span>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Notes</label>
-      <input class="form-input" id="visit-notes" type="text" placeholder="Anything worth noting about this visit..."/>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeVisitModal()">Cancel</button>
-      <button class="btn-save" id="visit-save-btn" onclick="saveVisit()">Log Visit</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL -->
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal">
-    <p class="modal-title">Add <span id="modal-cat-label">Place</span></p>
-    <input type="hidden" id="edit-id"/>
-    <input type="hidden" id="edit-cat"/>
-
-    <div class="form-group">
-      <label class="form-label">Name of Place</label>
-      <input class="form-input" id="f-title" type="text" placeholder="e.g. Nando's, Crumbl Cookies..."/>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Category</label>
-      <select class="form-select" id="f-cat" onchange="onCatChange(this.value)">
-        <option value="restaurants">🍽️ Restaurants</option>
-        <option value="desserts">🍰 Desserts</option>
-        <option value="cafes">☕ Cafes</option>
-        <option value="street">🌮 Street Food</option>
-        <option value="caterers">🤌 Caterers</option>
-        <option value="homemade">🧁 Homemade</option>
-        <option value="overseas">🌍 Overseas</option>
-      </select>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Status</label>
-        <select class="form-select" id="f-status">
-          <option value="been" id="opt-been">Been Here</option>
-          <option value="want" id="opt-want">Want to Visit</option>
-          <option value="regular" id="opt-regular">Regular Spot</option>
-          <option value="wouldnt" id="opt-wouldnt">Wouldn't Go Back</option>
-        </select>
-      </div>
-      <div class="form-group" id="price-group">
-        <label class="form-label">Price Range</label>
-        <select class="form-select" id="f-price">
-          <option value="">— Select —</option>
-          <option value="$">$ Budget</option>
-          <option value="$$">$$ Mid-range</option>
-          <option value="$$$">$$$ Pricey</option>
-          <option value="$$$$">$$$$ Luxury</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-group" id="location-group">
-      <label class="form-label" id="location-label">Location / Area</label>
-      <input class="form-input" id="f-location" type="text" placeholder="e.g. Bridgetown, St. Michael..."/>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Food Items &amp; Calories</label>
-      <div class="food-items-list" id="food-items-list"></div>
-      <div class="food-item-add-row">
-        <input class="form-input" id="fi-name" type="text" placeholder="Dish name..." style="flex:2;" onkeydown="if(event.key==='Enter'){event.preventDefault();addFoodItem();}"/>
-        <input class="form-input" id="fi-cal" type="number" inputmode="numeric" placeholder="kcal" style="flex:1;max-width:90px;" onkeydown="if(event.key==='Enter'){event.preventDefault();addFoodItem();}"/>
-        <button class="food-item-add-btn" onclick="addFoodItem()">+</button>
-      </div>
-      <div class="food-items-total" id="food-items-total"></div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Rating</label>
-      <div class="rating-input" id="rating-input">
-        <span class="rating-star" data-v="1">★</span>
-        <span class="rating-star" data-v="2">★</span>
-        <span class="rating-star" data-v="3">★</span>
-        <span class="rating-star" data-v="4">★</span>
-        <span class="rating-star" data-v="5">★</span>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Your Thoughts</label>
-      <textarea class="form-textarea" id="f-thoughts" placeholder="Was it worth it? What stood out?"></textarea>
-    </div>
-
-    <!-- PHOTO UPLOAD -->
-    <div class="form-group">
-      <label class="form-label">Photos</label>
-      <div class="photo-upload-area" onclick="document.getElementById('photo-file-input').click()">
-        <input type="file" id="photo-file-input" accept="image/*" multiple onchange="handlePhotoUpload(event)"/>
-        <div class="pua-icon">📷</div>
-        <div class="pua-text">Tap to add photos from your camera roll</div>
-      </div>
-      <div class="modal-photo-previews" id="modal-photo-previews"></div>
-    </div>
-
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-      <button class="btn-save" onclick="saveEntry()">Save</button>
-    </div>
-  </div>
-</div>
+<dialog id="place-sheet" aria-labelledby="p-name"></dialog>
+<dialog id="edit-sheet" aria-labelledby="e-title"><form class="sheet" id="edit-form" novalidate></form></dialog>
+<dialog id="visit-sheet" aria-labelledby="v-title"><form class="sheet" id="visit-form" novalidate></form></dialog>
+<dialog id="menu-sheet" aria-labelledby="m-title"><div class="sheet menu"><div class="head"><h2 id="m-title">Your list</h2><button class="icon" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="m-sum"></p><button class="btn" id="export">Save a backup file</button><button class="btn" id="import">Restore from a backup</button><input type="file" id="import-input" accept=".json" tabindex="-1" aria-hidden="true"/></div></dialog>
+<dialog id="shot" aria-label="Photo"></dialog>
+<div class="toast" id="toast" role="status" popover="manual"></div>
 
 <script>
-var data={restaurants:[],desserts:[],cafes:[],street:[],caterers:[],homemade:[],overseas:[]};
-var currentTab='restaurants';
-var currentFilter={restaurants:'all',desserts:'all',cafes:'all',street:'all',caterers:'all',homemade:'all',overseas:'all'};
-var editRating=0;
-var modalItems=[];
-var editingId=null;
-var modalPhotos=[];
-
-// lightbox state
-var lbPhotos=[];
-var lbIndex=0;
-var lbCat='';
-var lbEntryId='';
-
-var statusLabels={been:'Been Here',want:'Want to Visit',regular:'Regular Spot',wouldnt:"Won't Return"};
-var homemadeStatusLabels={been:'Made It',want:'Want to Make',regular:'Go-To Recipe',wouldnt:"Wouldn't Make Again"};
-var overseasStatusLabels={been:'Tried It',want:'Want to Try',regular:'Favorite',wouldnt:"Wouldn't Try Again"};
-var tabLabels={restaurants:'Restaurant',desserts:'Dessert Place',cafes:'Cafe',street:'Street Food Spot',caterers:'Caterer',homemade:'Homemade Creation',overseas:'Overseas Find'};
-var tabIcons={restaurants:'🍽️',desserts:'🍰',cafes:'☕',street:'🌮',caterers:'🤌',homemade:'🧁',overseas:'🌍'};
-
-var SB_URL='https://oludgjpyrennjfkizmas.supabase.co';
-var SB_KEY='sb_publishable_iPOfDAFeSbuFD95Ibnr05w_U9fQHHvJ';
-function sbFetch(path,opts){
-  return fetch(SB_URL+path,Object.assign({headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'}},opts));
-}
-
-function saveLocal(){try{localStorage.setItem('ahmads-food2',JSON.stringify(data));}catch(e){}}
+var $=function(i){return document.getElementById(i);};
+var CATS=['restaurants','desserts','cafes','street','caterers','homemade','overseas'];
+var NAME={restaurants:'Restaurants',desserts:'Desserts',cafes:'Cafes',street:'Street food',caterers:'Caterers',homemade:'Homemade',overseas:'Overseas'};
+var ST={been:['Been here','Been'],want:['Want to go','Want to go'],regular:['Regular spot','Regulars'],wouldnt:["Wouldn't go back","Wouldn't go back"]};
+var ST_HOME={been:['Made it','Made it'],want:['Want to make','Want to make'],regular:['Go-to recipe','Go-to'],wouldnt:["Wouldn't make again","Wouldn't make again"]};
+var ST_SEA={been:['Tried it','Tried it'],want:['Want to try','Want to try'],regular:['Favourite','Favourites'],wouldnt:["Wouldn't try again","Wouldn't try again"]};
+function label(c,s,short){return ((c==='homemade'?ST_HOME:c==='overseas'?ST_SEA:ST)[s]||[s,s])[short?1:0];}
+var data={},tab='restaurants',filter='all',query='',open=null;
+CATS.forEach(function(c){data[c]=[];});
+var X='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',PLUS='<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',BACK='<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function put(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function parse(s,d){if(s&&typeof s==='object')return s;try{return JSON.parse(s)||d;}catch(e){return d;}}
+function all(){return [].concat.apply([],CATS.map(function(c){return data[c];}));}
+function find(id){for(var i=0;i<CATS.length;i++){var e=data[CATS[i]].find(function(x){return x.id===id;});if(e)return e;}return null;}
+function toast(t){var b=$('toast');b.textContent=t;try{b.hidePopover();}catch(e){}try{b.showPopover();}catch(e){}clearTimeout(toast.t);toast.t=setTimeout(function(){try{b.hidePopover();}catch(e){}},3600);}
 
-function setSyncStatus(state,msg){
-  var dot=document.getElementById('sync-dot');
-  var lbl=document.getElementById('sync-label');
-  if(!dot||!lbl)return;
-  dot.className='sync-dot '+state;
-  lbl.textContent=msg;
+// ---- saving: every change goes to the database, and waits on this phone if it can't ----
+var SB_URL='https://oludgjpyrennjfkizmas.supabase.co',SB_KEY='sb_publishable_iPOfDAFeSbuFD95Ibnr05w_U9fQHHvJ',LS='ahmads-food2',LSQ='ahmads-food-waiting';
+function sb(path,o){return fetch(SB_URL+path,Object.assign({headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'}},o));}
+var queue=parse(get(LSQ),[]),busy=null;
+function sync(s,t){var b=$('sync');b.className=s;b.lastElementChild.textContent=t;}
+function keep(){put(LS,JSON.stringify(data));put(LSQ,JSON.stringify(queue));}
+function send(m,id,body){queue.push({m:m,id:id,b:body||null});keep();return flush();}
+function flush(){
+  if(busy)return busy;
+  busy=(async function(){
+    if(queue.length)sync('load','Saving');
+    while(queue.length){
+      var q=queue[0],r;
+      try{r=await sb('/rest/v1/food'+(q.m==='POST'?'':'?id=eq.'+encodeURIComponent(q.id)),{method:q.m,body:q.b?JSON.stringify(q.b):undefined});}catch(e){r=null;}
+      if(!r||r.status>=500||r.status===429||r.status===401||r.status===403){sync('err',queue.length===1?'1 change waiting':queue.length+' changes waiting');return false;}
+      if(!r.ok&&r.status!==409)toast("One change wasn't accepted. Check it and save again.");
+      queue.shift();keep();
+    }
+    sync('ok','Synced');return true;
+  })().finally(function(){busy=null;});
+  return busy;
 }
-
+function fromRow(r){return {id:r.id,cat:r.cat,title:r.title||'',status:r.status||'been',price:r.price||'',location:r.location||'',ordered:r.ordered||'',items:parse(r.items,[]),rating:+r.rating||0,thoughts:r.thoughts||'',photos:parse(r.photos,[]),visits:parse(r.visits,[]),createdAt:r.created_at||null};}
+function toRow(e){return {id:e.id,cat:e.cat,title:e.title,status:e.status,price:e.price,location:e.location,items:JSON.stringify(e.items),ordered:e.ordered,rating:e.rating,thoughts:e.thoughts,photos:JSON.stringify(e.photos),visits:JSON.stringify(e.visits)};}
+function local(){var d=parse(get(LS),null);if(d)CATS.forEach(function(c){data[c]=(d[c]||[]).map(function(e){return Object.assign({price:'',location:'',ordered:'',thoughts:'',rating:0},e,{cat:c,items:e.items||[],photos:e.photos||[],visits:e.visits||[]});});});}
 async function load(){
-  setSyncStatus('loading','Connecting...');
+  sync('load','Loading');
+  if(!(await flush()))return; // unsent changes stay on screen until they are saved
   try{
-    var res=await sbFetch('/rest/v1/food?select=*&order=created_at.desc');
-    if(!res.ok)throw new Error();
-    var rows=await res.json();
-    data={restaurants:[],desserts:[],cafes:[],street:[],caterers:[],homemade:[],overseas:[]};
-    rows.forEach(function(r){
-      if(data[r.cat]!==undefined) data[r.cat].push({
-        id:r.id,title:r.title,status:r.status,price:r.price||'',
-        location:r.location||'',ordered:r.ordered||'',
-        items:r.items?JSON.parse(r.items):[],
-        rating:r.rating||0,thoughts:r.thoughts||'',
-        photos:r.photos?JSON.parse(r.photos):[],
-        visits:r.visits?JSON.parse(r.visits):[],
-        createdAt:r.created_at||null
-      });
-    });
-    saveLocal();
-    setSyncStatus('ok','Synced');
-  }catch(e){
-    setSyncStatus('err','Offline — local data');
-    try{var s=localStorage.getItem('ahmads-food2');if(s)data=JSON.parse(s);}catch(ex){}
-  }
+    var r=await sb('/rest/v1/food?select=*&order=created_at.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}); if(!r.ok)throw 0;
+    var rows=await r.json(); if(queue.length)return;
+    CATS.forEach(function(c){data[c]=[];}); rows.forEach(function(x){if(data[x.cat])data[x.cat].push(fromRow(x));}); keep(); sync('ok','Synced'); render();
+  }catch(e){sync('err','Offline');}
 }
 
-function switchTab(cat,btn){
-  currentTab=cat;
-  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
-  btn.classList.add('active');
-  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
-  document.getElementById('sec-'+cat).classList.add('active');
-  renderSection(cat);
+// ---- what's on the plate ----
+var DISH=[
+ ['fishchips',/fish ?(and|&|n|'n'?) ?chips/],['pizza',/pizza|margh?erita|margarita/],['samosa',/samosa|spring rolls?|empanada|pakora/],['sushi',/sushi|poke|uramaki|\broll|maki|godzilla|spicy salmon/],
+ ['noodles',/noo+dle|ramen|chow ?mein|phad|pad thai|udon/],['dumplings',/dumpling|gyoza|wonton|\bmomos?\b|dim sum|\bbao\b/],['macpie',/macaroni|\bmac ?(and|&|n|'n'?) ?cheese|lasagn/],['pasta',/pasta|fett|alfredo|risotto|pappardelle|spaghetti|penne|ravioli|linguin/],
+ ['curry',/curry|tikk?a|masala|makhani|jalfrezi|korma/],['friedrice',/\brice\b|biryani|pilau|paella/],['roti',/\broti|naan|\bnan\b|paratha|dhal ?puri|chapati/],['tacos',/\btacos?\b|nachos/],['wrap',/wrap|shawarma|burrito|quesadilla|falafel|gyro/],
+ ['burger',/burger/],['hotdog',/hot ?dog/],['steak',/steak|brisket|lamb chop|ribeye|sirloin/],['ribs',/\bribs?\b/],['wings',/\bwings?\b/],['salad',/salad/],['soup',/soup|chowder|bisque|broth/],
+ ['pancakes',/pancake|waffles?(?! fr)|french toast|crepe/],['breakfast',/breakfast|brunch|\beggs?\b(?! fried| noodle)|omelet|bacon|sausage/],['croissant',/cro+is+ant|crossaint|danish/],['panini',/panini|toast|sandwich|bagel|cutter/],
+ ['donut',/do(ugh)?nut|churro|beignet/],['cupcake',/cupcake|muffin/],['brownie',/brownie/],['cookies',/cookie/],['cake',/cake|crumble|tres leche|pudding|pastr|tiramisu|(apple|lime|pumpkin|pecan|cream) pie/],
+ ['shake',/milk ?shake|\bshakes?\b|frapp/],['icecream',/ice cream|gelato|vanilla|caramel|biscoff|coconut|\bube\b|pistachio|sorbet|swirl/],['juice',/juice|smoothie|refresher|strawberry banana|lemonade|punch|daiquiri|mojito|cocktail/],['coffee',/coffee|espresso|latte|cappuccino|\bchai\b|\btea\b|frescante/],
+ ['chicken',/chicken|bbq|grill(?!(ed)? (fish|salmon|marlin|mahi|tuna|snapper|swordfish|shrimp|prawn|lobster))|meat/],['shrimp',/shrimp|prawn|dynamite|calamari|seafood|lobster/],['fish',/fish|salmon|marlin|mahi|tuna|snapper|swordfish/],['fries',/loaded fries|fries|sticks|chips|wedges/]];
+function dishFor(e){
+  var parts=((e.items||[]).map(function(i){return i.name;}).join('\n')+'\n'+(e.ordered||'')).toLowerCase().split(/[\n,;:]| - |\d+/).concat(e.title.toLowerCase()),best=null;
+  function first(s,weak){var at=1e9,n=null;DISH.forEach(function(d){if(/^(chicken|shrimp|fish|fries)$/.test(d[0])!==weak)return;var m=s.search(d[1]);if(m>-1&&m<at){at=m;n=d[0];}});return n;}
+  for(var k=0;k<parts.length&&!best;k++)best=/loaded fries/.test(parts[k])?'fries':first(parts[k],false)||first(parts[k],true); // "prawn curry" is a curry first, a prawn second
+  if(!best&&e.status!=='want')best={desserts:'icecream',cafes:'coffee',street:'wrap',caterers:'chicken'}[e.cat];
+  return best||'empty';
 }
-
-function setFilter(cat,status,el){
-  currentFilter[cat]=status;
-  el.closest('.filter-pills').querySelectorAll('.pill').forEach(function(p){p.classList.remove('active-filter');});
-  el.classList.add('active-filter');
-  renderSection(cat);
+function plate(e,eager){
+  var l=eager?'':' loading="lazy"',p=(e.photos||[])[0];
+  if(p)return '<span class="plate own"><img src="img/ring.webp" alt=""'+l+'/><img class="pic" src="'+esc(p)+'" alt="" decoding="async"'+l+' onerror="this.parentNode.className=\'plate\';this.previousSibling.src=\'img/'+dishFor(e)+'.webp\';this.remove()"/></span>';
+  return '<span class="plate"><img src="img/'+dishFor(e)+'.webp" alt="" decoding="async"'+l+'/></span>';
 }
+function score(e){var r=(e.visits||[]).filter(function(v){return v.rating>0;});return r.length?Math.round(r.reduce(function(s,v){return s+v.rating;},0)/r.length*10)/10:(e.rating||0);}
+function averaged(e){return (e.visits||[]).some(function(v){return v.rating>0;});}
+function stars(n,cls){return '<span class="stars '+(cls||'')+'" style="--r:'+(n/5*100)+'%" role="img" aria-label="'+n+' out of 5">★★★★★</span>';}
+function last(e){var d=(e.visits||[]).map(function(v){return v.date||'';}).sort().pop();return d||'';}
+function when(e){var a=last(e),b=(e.createdAt||'').slice(0,10);return a>b?a:b;}
+function day(d){if(!d)return '';var x=new Date(d.slice(0,10)+'T12:00:00');return isNaN(x)?'':x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 
-function getStatusLabel(status,cat){
-  if(cat==='homemade')return homemadeStatusLabels[status]||status;
-  if(cat==='overseas')return overseasStatusLabels[status]||status;
-  return statusLabels[status]||status;
+// ---- the page ----
+function renderDeck(){
+  var l=all().filter(function(e){return e.status!=='want';}).sort(function(a,b){return when(b)>when(a)?1:when(b)<when(a)?-1:0;}).slice(0,8),h=l.map(function(e,i){
+    var s=score(e);return '<button class="place" data-open="'+esc(e.id)+'">'+plate(e,i<2)+'<span class="txt"><b>'+esc(e.title)+'</b><small>'+[esc(e.location),s?stars(s):''].filter(Boolean).join('&ensp;')+'</small></span></button>';}).join('');
+  $('deck').hidden=!l.length; if(renderDeck.h!==h){renderDeck.h=h;$('deck').innerHTML=h;tilt();}
 }
-function renderSection(cat){
-  var sec=document.getElementById('sec-'+cat);
-  var filter=currentFilter[cat];
-  var entries=data[cat];
-  var filtered=filter==='all'?entries:entries.filter(function(e){return e.status===filter;});
-
-  var statuses=cat==='homemade'
-    ?[{k:'all',l:'All'},{k:'been',l:'Made It'},{k:'want',l:'Want to Make'},{k:'regular',l:'Go-To'},{k:'wouldnt',l:"Wouldn't Remake"}]
-    :cat==='overseas'
-    ?[{k:'all',l:'All'},{k:'been',l:'Tried It'},{k:'want',l:'Want to Try'},{k:'regular',l:'Favorite'},{k:'wouldnt',l:"Wouldn't Try Again"}]
-    :[{k:'all',l:'All'},{k:'been',l:'Visited'},{k:'want',l:'Want to Go'},{k:'regular',l:'Regular'},{k:'wouldnt',l:"Won't Return"}];
-  var html='<div class="filter-row"><div class="filter-pills">';
-  statuses.forEach(function(s){
-    var cls='pill '+(s.k==='all'?'all':s.k)+(currentFilter[cat]===s.k?' active-filter':'');
-    html+='<span class="'+cls+'" onclick="setFilter(\''+cat+'\',\''+s.k+'\',this)">'+s.l+'</span>';
-  });
-  html+='</div><button class="add-btn" onclick="openModal(\''+cat+'\',null)">+ Add</button></div>';
-  html+='<div class="entries-grid">';
-  if(!filtered.length){
-    html+='<div class="empty-state"><div class="empty-icon">'+tabIcons[cat]+'</div><p>No '+tabLabels[cat].toLowerCase()+'s logged yet</p></div>';
-  }else{
-    filtered.forEach(function(e){html+=renderCard(e,cat);});
-  }
-  html+='</div>';
-  sec.innerHTML=html;
-  updateStats();
+function tilt(){var d=$('deck'),mid=d.scrollLeft+d.clientWidth/2;[].forEach.call(d.children,function(c){var p=(c.offsetLeft+c.offsetWidth/2-mid)/c.offsetWidth;c.style.setProperty('--p',Math.max(-1.2,Math.min(1.2,p)).toFixed(4));});}
+var tick=0;$('deck').addEventListener('scroll',function(){if(!tick)tick=requestAnimationFrame(function(){tick=0;tilt();});},{passive:true});addEventListener('resize',tilt);
+function text(e){return [e.title,e.location,e.ordered,e.thoughts].concat((e.items||[]).map(function(i){return i.name;}),(e.visits||[]).map(function(v){return (v.ordered||'')+' '+(v.notes||'')+' '+(v.items||[]).map(function(i){return i.name;}).join(' ');})).join(' ').toLowerCase();}
+function render(){
+  renderDeck();
+  document.querySelector('#tabs .wrap').innerHTML=CATS.map(function(c){return '<button class="tab" role="tab" data-tab="'+c+'" aria-selected="'+(c===tab&&!query)+'">'+NAME[c]+(data[c].length?'<sup>'+data[c].length+'</sup>':'')+'</button>';}).join('');
+  var q=query.trim().toLowerCase(),src=q?all().filter(function(e){return q.split(/\s+/).every(function(w){return text(e).indexOf(w)>-1;});}):data[tab],c=q?'restaurants':tab;
+  var have=Object.keys(ST).filter(function(s){return src.some(function(e){return e.status===s;});}); if(filter!=='all'&&have.indexOf(filter)<0)filter='all';
+  $('chips').hidden=have.length<2;
+  $('chips').innerHTML=['all'].concat(have).map(function(s){return '<button class="chip" data-filter="'+s+'" aria-pressed="'+(filter===s)+'">'+(s==='all'?'All':label(c,s,1))+' '+src.filter(function(e){return s==='all'||e.status===s;}).length+'</button>';}).join('');
+  var l=src.filter(function(e){return filter==='all'||e.status===filter;});
+  $('list').innerHTML=l.length?'<div class="spread">'+l.map(function(e){var s=score(e);
+    return '<button class="dish" data-open="'+esc(e.id)+'">'+plate(e)+'<b>'+esc(e.title)+'</b>'+(e.location?'<small>'+esc(e.location)+'</small>':'')+(s?stars(s):'<small>'+label(e.cat,e.status)+'</small>')+'</button>';}).join('')+'</div>'
+   :'<div class="empty"><span class="plate"><img src="img/empty.webp" alt=""/></span>'+(q?'<h2>Nothing for “'+esc(query.trim())+'”</h2><p>Try a place, an area or a dish.</p>':'<h2>'+({homemade:'Nothing cooked yet',overseas:'No finds from abroad yet'}[tab]||'No '+NAME[tab].toLowerCase()+' yet')+'</h2><p>'+({homemade:'Add something you made at home.',overseas:'Add something you ate while travelling.'}[tab]||'Add the first one.')+'</p><button class="btn go" data-add>Add '+({homemade:'a dish',overseas:'a find'}[tab]||'a place')+'</button>')+'</div>';
 }
+function setTab(c){tab=c;filter='all';query='';$('search').value='';render();var b=document.querySelector('[data-tab='+c+']'),w=b.parentNode;w.scrollLeft=b.offsetLeft-w.clientWidth/2+b.offsetWidth/2;var t=$('tabs');if(t.classList.contains('stuck'))scrollTo(0,t.nextElementSibling.offsetTop-t.offsetHeight);}
 
-function getAvgRating(e){
-  var visits=e.visits||[];
-  if(!visits.length) return e.rating||0;
-  var rated=visits.filter(function(v){return v.rating>0;});
-  if(!rated.length) return e.rating||0;
-  return Math.round(rated.reduce(function(s,v){return s+v.rating;},0)/rated.length*10)/10;
+// ---- one place ----
+function itemsHtml(items,ordered){
+  if(items&&items.length){var t=items.reduce(function(s,i){return s+(+i.cal||0);},0);return '<ul class="items sum">'+items.map(function(i){return '<li><span>'+esc(i.name)+'</span>'+(+i.cal?'<em>'+(+i.cal)+' kcal</em>':'')+'</li>';}).join('')+(t&&items.length>1?'<li><span>Total</span><em>'+t+' kcal</em></li>':'')+'</ul>'+(ordered?'<p class="t">'+esc(ordered)+'</p>':'');}
+  return ordered?'<p class="t">'+esc(ordered)+'</p>':'';
 }
-function getLastVisited(e){
-  var visits=e.visits||[];
-  if(!visits.length) return null;
-  return visits.slice().sort(function(a,b){return b.date>a.date?1:-1;})[0].date;
+function openPlace(id){open=id;renderPlace();show('place-sheet');$('place-sheet').scrollTop=0;}
+function renderPlace(){
+  var e=find(open);if(!e){hide('place-sheet');return;}
+  var s=score(e),v=(e.visits||[]).slice().sort(function(a,b){return (b.date||'')>(a.date||'')?1:-1;}),home=e.cat==='homemade',food=itemsHtml(e.items,e.ordered);
+  $('place-sheet').innerHTML='<div class="stage">'+(e.photos.length?'<div class="shots" id="shots">'+e.photos.map(function(p,i){return '<button data-shot="'+i+'" aria-label="Open photo '+(i+1)+'"><img src="'+esc(p)+'" alt="" decoding="async"/></button>';}).join('')+'</div>'+(e.photos.length>1?'<span class="n" id="shot-n">1 of '+e.photos.length+'</span>':''):plate(e,1))
+   +'<button class="round" style="left:16px" data-close aria-label="Back">'+BACK+'</button><label class="round" style="right:16px;cursor:pointer" aria-label="Add photos"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.400"/></svg><input type="file" accept="image/*" multiple data-photos/></label></div>'
+   +'<div class="body"><h2 id="p-name">'+esc(e.title)+'</h2><p class="where">'+[label(e.cat,e.status),esc(e.location),esc(e.price)].filter(Boolean).join(', ')+'</p>'
+   +(averaged(e)?'<div class="big">'+stars(s)+'</div><p class="note">'+s+' across your rated visits</p>':rater(e.rating,'place'))
+   +(food?'<h3>'+(home?'What’s in it':'What you had')+'</h3>'+food:'')
+   +(e.thoughts?'<h3>What you thought</h3><p class="t">'+esc(e.thoughts)+'</p>':'')
+   +(v.length?'<h3>'+(v.length===1?'1 visit':v.length+' visits')+'</h3>'+v.map(function(x){return '<div class="visit"><div class="row"><b>'+(day(x.date)||'No date')+'</b>'+(x.rating?stars(x.rating):'')+'</div>'+itemsHtml(x.items,x.ordered)+(x.notes?'<p class="t">'+esc(x.notes)+'</p>':'')+'<button class="link" data-visit="'+esc(x.id)+'">Edit this visit</button></div>';}).join(''):'')
+   +'<div class="row" style="margin-top:26px">'+(home?'':'<button class="btn go" data-visit="">Log a visit</button>')+'<button class="btn" data-edit>Edit</button></div>'
+   +'<p class="note" style="margin-top:20px">'+(e.createdAt?'Added '+day(e.createdAt):'')+'</p><button class="link warn" data-del>Delete '+(home?'dish':'place')+'</button></div>';
+  var sh=$('shots');if(sh&&$('shot-n'))sh.addEventListener('scroll',function(){$('shot-n').textContent=(Math.round(sh.scrollLeft/sh.clientWidth)+1)+' of '+e.photos.length;},{passive:true});
 }
-function formatVisitDate(d){
-  if(!d)return '';
-  return new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function rater(n,k){return '<div class="rate" data-rate="'+k+'" role="group" aria-label="Rating">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-n="'+i+'" aria-label="'+i+' out of 5"><span class="stars" style="letter-spacing:0;--r:'+Math.max(0,Math.min(1,n-i+1))*100+'%">★</span></button>';}).join('')+'<output>'+(n||'')+'</output></div>';}
+function rateTap(ev){ // left half of a star is a half; tapping the same score again clears it
+  var b=ev.target.closest('.rate button');if(!b)return null;var i=+b.dataset.n,r=b.getBoundingClientRect();return ev.detail&&ev.clientX-r.left<r.width/2?i-.5:i;}
+var sure=0;
+function twice(b,ask){if(b.dataset.sure)return true;b.dataset.sure=1;var t=b.textContent;b.textContent=ask;clearTimeout(sure);sure=setTimeout(function(){delete b.dataset.sure;b.textContent=t;},4000);return false;}
+$('place-sheet').addEventListener('click',function(ev){
+  var e=find(open),b=ev.target.closest('button');if(!e||!b)return;
+  if(b.closest('[data-rate]')){var n=rateTap(ev);e.rating=n===e.rating?0:n;send('PATCH',e.id,{rating:e.rating});renderPlace();render();return;}
+  if(b.dataset.shot)return openShot(+b.dataset.shot);
+  if('visit' in b.dataset)return openVisit(b.dataset.visit);
+  if('edit' in b.dataset)return openEdit(e);
+  if('del' in b.dataset&&twice(b,'Tap again to delete '+e.title)){data[e.cat]=data[e.cat].filter(function(x){return x!==e;});hide('place-sheet');render();send('DELETE',e.id);toast('Deleted '+e.title);}
+});
+$('place-sheet').addEventListener('change',function(ev){if('photos' in ev.target.dataset)addPhotos(ev.target,find(open).photos,function(){var e=find(open);send('PATCH',e.id,{photos:JSON.stringify(e.photos)});renderPlace();render();});});
+
+// ---- photos ----
+function shrink(f){return new Promise(function(ok){
+  var u=URL.createObjectURL(f),i=new Image();i.onerror=function(){URL.revokeObjectURL(u);ok(f);};
+  i.onload=function(){URL.revokeObjectURL(u);var k=Math.min(1,1800/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);try{c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(function(b){ok(b&&b.size<f.size?b:f);},'image/jpeg',.86);}catch(e){ok(f);}};i.src=u;});}
+async function addPhotos(inp,to,done){
+  var fs=[].slice.call(inp.files),bad=0,id=open||'new';if(!fs.length)return;toast(fs.length===1?'Adding photo':'Adding '+fs.length+' photos');
+  for(var k=0;k<fs.length;k++){try{
+    var b=await shrink(fs[k]),ext=b===fs[k]?(fs[k].name.split('.').pop()||'jpg').toLowerCase():'jpg',path='food/'+id+'/'+uid()+'.'+ext;
+    var r=await fetch(SB_URL+'/storage/v1/object/Photos/'+path,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':b.type||'image/jpeg'},body:b});if(!r.ok)throw 0;to.push(SB_URL+'/storage/v1/object/public/Photos/'+path);
+  }catch(e){bad++;}}
+  inp.value='';if(bad<fs.length)done();toast(bad?(bad===fs.length?'Photos need a connection. Try again when you’re online.':bad+' of '+fs.length+' didn’t upload. Try those again.'):fs.length===1?'Photo added':fs.length+' photos added');
 }
-function renderItemsBlock(items,legacyOrdered){
-  if(items&&items.length){
-    var total=items.reduce(function(s,it){return s+(parseInt(it.cal)||0);},0);
-    var html='<div class="card-items">';
-    items.forEach(function(it){
-      html+='<div class="card-item-row"><span class="ci-name">'+esc(it.name)+'</span><span class="ci-cal">'+(it.cal||0)+' kcal</span></div>';
-    });
-    html+='<div class="card-item-total">Total: '+total+' kcal</div></div>';
-    return html;
-  }else if(legacyOrdered){
-    return '<div class="card-ordered">'+esc(legacyOrdered)+'</div>';
-  }
-  return '';
-}
-
-function renderCard(e,cat){
-  var visits=e.visits||[];
-  var visitCount=visits.length;
-  var avgRating=getAvgRating(e);
-  var lastVisited=getLastVisited(e);
-  var stars='';
-  for(var i=1;i<=5;i++){
-    var sfull=avgRating>=i, shalf=!sfull&&avgRating>=i-0.5;
-    stars+='<span class="star-wrap" style="font-size:14px;" onclick="clickCardStar(event,\''+cat+'\',\''+e.id+'\','+i+')"><span class="star-bg">★</span>'+(sfull||shalf?'<span class="star-fill '+(shalf?'half':'full')+'" style="font-size:14px;">★</span>':'')+'</span>';
-  }
-
-  var photos=e.photos||[];
-  var photoStrip='';
-  if(photos.length){
-    photoStrip='<div class="card-photos">';
-    photos.forEach(function(p,idx){
-      photoStrip+='<img class="thumb" src="'+p+'" loading="lazy" onclick="openLightbox(\''+cat+'\',\''+e.id+'\','+idx+')" alt="Photo '+(idx+1)+'"/>';
-    });
-    photoStrip+='<div class="thumb-add" onclick="triggerCardPhotoAdd(\''+cat+'\',\''+e.id+'\')" title="Add photo">+</div>';
-    photoStrip+='<input type="file" class="thumb-input" id="cpi-'+e.id+'" accept="image/*" multiple onchange="handleCardPhotoAdd(event,\''+cat+'\',\''+e.id+'\')">';
-    photoStrip+='</div>';
-  }else{
-    photoStrip='<div class="card-photos">'
-      +'<div class="thumb-add" onclick="triggerCardPhotoAdd(\''+cat+'\',\''+e.id+'\')" title="Add photo" style="margin:4px;">📷 Add Photo</div>'
-      +'<input type="file" class="thumb-input" id="cpi-'+e.id+'" accept="image/*" multiple onchange="handleCardPhotoAdd(event,\''+cat+'\',\''+e.id+'\')">'
-      +'</div>';
-  }
-
-  var isHome=cat==='homemade';
-  var visitWord='visit';
-  var visitWordPl='visits';
-
-  // visits list HTML — homemade entries don't use the remake/visit system
-  var visitsHtml='';
-  if(!isHome&&visitCount>0){
-    var sorted=visits.slice().sort(function(a,b){return b.date>a.date?1:-1;});
-    visitsHtml+='<button class="visits-toggle" onclick="toggleVisits(\''+e.id+'\')"><span class="vt-arrow">▸</span> Visit history · Last: '+formatVisitDate(lastVisited)+'</button>';
-    visitsHtml+='<div class="visits-list" id="vl-'+e.id+'" style="display:none;">';
-    sorted.forEach(function(v){
-      var vstars='';
-      for(var i=1;i<=5;i++){
-        var vfull=v.rating>=i, vhalf=!vfull&&v.rating>=i-0.5;
-        vstars+='<span class="star-wrap" style="font-size:12px;"><span class="star-bg">★</span>'+(vfull||vhalf?'<span class="star-fill '+(vhalf?'half':'full')+'" style="font-size:12px;">★</span>':'')+'</span>';
-      }
-      visitsHtml+='<div class="visit-item">';
-      visitsHtml+='<div class="visit-item-header"><span class="visit-date">'+formatVisitDate(v.date)+'</span><div class="visit-rating">'+vstars+'</div></div>';
-      visitsHtml+=renderItemsBlock(v.items,v.ordered);
-      if(v.notes) visitsHtml+='<div class="visit-notes">'+esc(v.notes)+'</div>';
-      visitsHtml+='<div class="visit-actions">'
-        +'<button class="visit-action-btn" onclick="openVisitModal(\''+cat+'\',\''+e.id+'\',\''+v.id+'\')">✎ Edit</button>'
-        +'<button class="visit-action-btn del" onclick="deleteVisit(\''+cat+'\',\''+e.id+'\',\''+v.id+'\')">✕ Remove</button>'
-        +'</div>';
-      visitsHtml+='</div>';
-    });
-    visitsHtml+='</div>';
-  }
-
-  return '<div class="entry-card '+e.status+'">'
-    +photoStrip
-    +'<div class="card-body">'
-    +'<div class="card-top">'
-      +'<div class="card-title">'+esc(e.title)+'</div>'
-      +'<div class="card-actions">'
-        +'<button class="card-act-btn" onclick="openModal(\''+cat+'\',\''+e.id+'\')">✎</button>'
-        +'<button class="card-act-btn del" onclick="deleteEntry(\''+cat+'\',\''+e.id+'\')">✕</button>'
-      +'</div>'
-    +'</div>'
-    +'<div class="card-meta">'
-      +'<span class="status-badge '+e.status+'"><span class="status-dot"></span>'+getStatusLabel(e.status,cat)+'</span>'
-      +(e.price?'<span class="price-badge">'+esc(e.price)+'</span>':'')
-      +(!isHome&&visitCount>0?'<span class="visit-count-chip" onclick="toggleVisits(\''+e.id+'\')"><span class="vc-icon">🔁</span>'+visitCount+' '+(visitCount>1?visitWordPl:visitWord)+'</span>':'')
-    +'</div>'
-    +(!isHome&&e.location?'<div class="card-location">'+esc(e.location)+'</div>':'')
-    +((e.createdAt||(!isHome&&lastVisited))?'<div class="card-date-line">'
-        +(e.createdAt?'📅 Added '+formatVisitDate(e.createdAt.slice(0,10)):'')
-        +(e.createdAt&&!isHome&&lastVisited?' · ':'')
-        +(!isHome&&lastVisited?'🔁 Last visited '+formatVisitDate(lastVisited):'')
-      +'</div>':'')
-    +'<div class="card-rating">'+stars+(avgRating>0?'<span style="font-size:11px;color:var(--neon-yellow);margin-left:5px;">'+avgRating+'</span>':'')+'</div>'
-    +renderItemsBlock(e.items,e.ordered)
-    +(e.thoughts?'<div class="card-thoughts">'+esc(e.thoughts)+'</div>':'')
-    +visitsHtml
-    +(isHome?'':'<button class="add-visit-btn" onclick="openVisitModal(\''+cat+'\',\''+e.id+'\',null)"><span class="av-icon">📅</span> Log a New Visit</button>')
-    +'</div>'
-  +'</div>';
-}
-
-function toggleVisits(id){
-  var el=document.getElementById('vl-'+id);
-  var btn=el?el.previousElementSibling:null;
-  if(!el)return;
-  var open=el.style.display==='none';
-  el.style.display=open?'flex':'none';
-  if(btn) btn.textContent=btn.textContent.replace(open?'▸':'▾',open?'▾':'▸');
-}
-
-// ---- VISIT MODAL ----
-var visitRating=0;
-var visitItems=[];
-
-// ---- FOOD ITEM BUILDER (main add/edit modal) ----
-function renderFoodItemsList(){
-  var list=document.getElementById('food-items-list');
-  if(!list)return;
-  list.innerHTML=modalItems.map(function(it,idx){
-    return '<div class="food-item-row"><span class="fir-name">'+esc(it.name)+'</span><span class="fir-cal">'+it.cal+' kcal</span><button class="fir-del" onclick="removeFoodItem('+idx+')">✕</button></div>';
-  }).join('');
-  var total=modalItems.reduce(function(s,it){return s+(parseInt(it.cal)||0);},0);
-  document.getElementById('food-items-total').textContent=modalItems.length?('Total: '+total+' kcal'):'';
-}
-function addFoodItem(){
-  var nameEl=document.getElementById('fi-name'),calEl=document.getElementById('fi-cal');
-  var name=nameEl.value.trim(),cal=parseInt(calEl.value)||0;
-  if(!name)return;
-  modalItems.push({name:name,cal:cal});
-  nameEl.value='';calEl.value='';nameEl.focus();
-  renderFoodItemsList();
-}
-function removeFoodItem(idx){
-  modalItems.splice(idx,1);
-  renderFoodItemsList();
-}
-
-// ---- FOOD ITEM BUILDER (visit modal) ----
-function renderVisitFoodItemsList(){
-  var list=document.getElementById('visit-food-items-list');
-  if(!list)return;
-  list.innerHTML=visitItems.map(function(it,idx){
-    return '<div class="food-item-row"><span class="fir-name">'+esc(it.name)+'</span><span class="fir-cal">'+it.cal+' kcal</span><button class="fir-del" onclick="removeVisitFoodItem('+idx+')">✕</button></div>';
-  }).join('');
-  var total=visitItems.reduce(function(s,it){return s+(parseInt(it.cal)||0);},0);
-  document.getElementById('visit-food-items-total').textContent=visitItems.length?('Total: '+total+' kcal'):'';
-}
-function addVisitFoodItem(){
-  var nameEl=document.getElementById('vfi-name'),calEl=document.getElementById('vfi-cal');
-  var name=nameEl.value.trim(),cal=parseInt(calEl.value)||0;
-  if(!name)return;
-  visitItems.push({name:name,cal:cal});
-  nameEl.value='';calEl.value='';nameEl.focus();
-  renderVisitFoodItemsList();
-}
-function removeVisitFoodItem(idx){
-  visitItems.splice(idx,1);
-  renderVisitFoodItemsList();
-}
-
-function openVisitModal(cat,entryId,visitId){
-  document.getElementById('visit-entry-id').value=entryId;
-  document.getElementById('visit-entry-cat').value=cat;
-  document.getElementById('visit-edit-id').value=visitId||'';
-  var entry=data[cat].find(function(e){return e.id===entryId;});
-  document.getElementById('visit-modal-place').textContent=entry?esc(entry.title):'Visit';
-  var isHome=cat==='homemade';
-  document.getElementById('visit-date-label').textContent=isHome?'Date Made':'Date of Visit';
-  document.getElementById('visit-items-label').textContent=isHome?'Ingredients / Items & Calories':'Food Items & Calories';
-  document.getElementById('visit-save-btn').textContent=isHome?'Log Remake':'Log Visit';
-  visitRating=0;visitItems=[];
-  if(visitId){
-    var v=(entry.visits||[]).find(function(x){return x.id===visitId;});
-    if(v){
-      document.getElementById('visit-date').value=v.date||todayDateStr();
-      visitItems=(v.items||[]).slice();
-      document.getElementById('visit-notes').value=v.notes||'';
-      visitRating=v.rating||0;
-    }
-  }else{
-    document.getElementById('visit-date').value=todayDateStr();
-    document.getElementById('visit-notes').value='';
-  }
-  renderVisitFoodItemsList();
-  updateVisitRatingStars(visitRating);
-  document.getElementById('visit-modal').classList.add('open');
-  setTimeout(function(){document.getElementById('vfi-name').focus();},100);
-}
-
-function closeVisitModal(){document.getElementById('visit-modal').classList.remove('open');}
-document.getElementById('visit-modal').addEventListener('click',function(e){if(e.target===this)closeVisitModal();});
-
-function buildVisitStars(val){
-  var ri=document.getElementById('visit-rating-input');if(!ri)return;
-  ri.innerHTML='';
-  for(var i=1;i<=5;i++){
-    (function(idx){
-      var wrap=document.createElement('span');wrap.className='star-wrap';wrap.style.fontSize='22px';
-      var bg=document.createElement('span');bg.className='star-bg';bg.textContent='★';
-      wrap.appendChild(bg);
-      var full=val>=idx;var half=!full&&val>=idx-0.5;
-      if(full||half){var fill=document.createElement('span');fill.className='star-fill '+(half?'half':'full');fill.textContent='★';fill.style.fontSize='22px';wrap.appendChild(fill);}
-      wrap.onmousemove=function(e){
-        var r=wrap.getBoundingClientRect();var hv=(e.clientX-r.left<r.width/2)?idx-0.5:idx;
-        previewVisitStars(hv);
-      };
-      wrap.onmouseleave=function(){previewVisitStars(visitRating);};
-      wrap.onclick=function(e){
-        var r=wrap.getBoundingClientRect();visitRating=(e.clientX-r.left<r.width/2)?idx-0.5:idx;
-        buildVisitStars(visitRating);
-        var rd=document.getElementById('visit-rating-display');if(rd)rd.textContent=visitRating;
-      };
-      ri.appendChild(wrap);
-    })(i);
-  }
-  var rd=document.getElementById('visit-rating-display');if(rd)rd.textContent=val||0;
-}
-function previewVisitStars(val){
-  var ri=document.getElementById('visit-rating-input');if(!ri)return;
-  ri.querySelectorAll('.star-wrap').forEach(function(wrap,idx){
-    var starVal=idx+1;var fill=wrap.querySelector('.star-fill');
-    if(val>=starVal){if(!fill){fill=document.createElement('span');fill.className='star-fill full';fill.textContent='★';fill.style.fontSize='22px';wrap.appendChild(fill);}fill.className='star-fill full';}
-    else if(val>=starVal-0.5){if(!fill){fill=document.createElement('span');fill.className='star-fill half';fill.textContent='★';fill.style.fontSize='22px';wrap.appendChild(fill);}fill.className='star-fill half';}
-    else{if(fill)fill.className='star-fill';}
-  });
-}
-function updateVisitRatingStars(val){buildVisitStars(val);}
-
-function todayDateStr(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-
-function saveVisit(){
-  var cat=document.getElementById('visit-entry-cat').value;
-  var entryId=document.getElementById('visit-entry-id').value;
-  var visitId=document.getElementById('visit-edit-id').value;
-  var entry=data[cat].find(function(e){return e.id===entryId;});
-  if(!entry)return;
-  if(!entry.visits)entry.visits=[];
-  var existingVisit=visitId?entry.visits.find(function(x){return x.id===visitId;}):null;
-  var visit={
-    id:visitId||uid(),
-    date:document.getElementById('visit-date').value||todayDateStr(),
-    items:visitItems.slice(),
-    ordered:existingVisit?existingVisit.ordered||'':'',
-    rating:visitRating,
-    notes:document.getElementById('visit-notes').value.trim()
-  };
-  if(visitId){
-    var idx=entry.visits.findIndex(function(x){return x.id===visitId;});
-    if(idx>-1)entry.visits[idx]=visit;
-  }else{
-    entry.visits.push(visit);
-  }
-  // update entry status to regular if they keep coming back
-  if(entry.visits.length>=2&&entry.status==='been') entry.status='regular';
-  saveLocal();
-  // sync to supabase — store visits as JSON in the ordered field isn't ideal, use a dedicated column
-  sbFetch('/rest/v1/food?id=eq.'+entryId,{method:'PATCH',body:JSON.stringify({visits:JSON.stringify(entry.visits),status:entry.status})}).catch(function(){});
-  closeVisitModal();renderSection(cat);
-}
-
-function deleteVisit(cat,entryId,visitId){
-  if(!confirm('Remove this visit?'))return;
-  var entry=data[cat].find(function(e){return e.id===entryId;});
-  if(!entry||!entry.visits)return;
-  entry.visits=entry.visits.filter(function(v){return v.id!==visitId;});
-  saveLocal();
-  sbFetch('/rest/v1/food?id=eq.'+entryId,{method:'PATCH',body:JSON.stringify({visits:JSON.stringify(entry.visits)})}).catch(function(){});
-  renderSection(cat);
-}
-
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-
-// ---- SUPABASE STORAGE PHOTO HANDLING ----
-async function uploadPhotoToStorage(file, entryId){
-  var ext = file.name.split('.').pop() || 'jpg';
-  var path = 'food/' + entryId + '/' + uid() + '.' + ext;
-  var res = await fetch(SB_URL+'/storage/v1/object/Photos/'+path, {
-    method: 'POST',
-    headers: {'apikey': SB_KEY, 'Authorization': 'Bearer '+SB_KEY, 'Content-Type': file.type},
-    body: file
-  });
-  if (!res.ok) throw new Error('Upload failed');
-  return SB_URL+'/storage/v1/object/public/Photos/'+path;
-}
-
-async function deletePhotoFromStorage(url){
-  var path = url.split('/object/public/photos/')[1];
-  if (!path) return;
-  try {
-    await fetch(SB_URL+'/storage/v1/object/Photos/'+path, {
-      method: 'DELETE',
-      headers: {'apikey': SB_KEY, 'Authorization': 'Bearer '+SB_KEY}
-    });
-  } catch(e){}
-}
-
-async function handlePhotoUpload(event){
-  var files = Array.from(event.target.files);
-  var tempId = editingId || ('temp-'+uid());
-  for (var i=0; i<files.length; i++){
-    try {
-      var url = await uploadPhotoToStorage(files[i], tempId);
-      modalPhotos.push(url);
-      renderModalPreviews();
-    } catch(e){ alert('Photo upload failed — check your connection'); }
-  }
-  event.target.value='';
-}
-
-function renderModalPreviews(){
-  var wrap=document.getElementById('modal-photo-previews');
-  wrap.innerHTML='';
-  modalPhotos.forEach(function(p,i){
-    var w=document.createElement('div'); w.className='modal-thumb-wrap';
-    var img=document.createElement('img'); img.className='modal-thumb'; img.src=p;
-    var del=document.createElement('button'); del.className='modal-thumb-del'; del.textContent='✕';
-    del.onclick=function(){ modalPhotos.splice(i,1); renderModalPreviews(); };
-    w.appendChild(img); w.appendChild(del); wrap.appendChild(w);
-  });
-}
-
-function triggerCardPhotoAdd(cat,id){
-  var inp=document.getElementById('cpi-'+id);
-  if(inp) inp.click();
-}
-
-async function handleCardPhotoAdd(event,cat,id){
-  var files=Array.from(event.target.files);
-  var entry=data[cat].find(function(e){return e.id===id;});
-  if(!entry)return;
-  if(!entry.photos)entry.photos=[];
-  for(var i=0;i<files.length;i++){
-    try{
-      var url=await uploadPhotoToStorage(files[i],id);
-      entry.photos.push(url);
-      // save photo URLs to DB
-      var sbRow={photos:JSON.stringify(entry.photos)};
-      sbFetch('/rest/v1/food?id=eq.'+id,{method:'PATCH',body:JSON.stringify(sbRow)}).catch(function(){});
-      saveLocal();
-      renderSection(cat);
-    }catch(e){alert('Photo upload failed');}
-  }
-  event.target.value='';
-}
-
-// ---- LIGHTBOX ----
-function openLightbox(cat,id,idx){
-  var entry=data[cat].find(function(e){return e.id===id;});
-  if(!entry||!entry.photos||!entry.photos.length)return;
-  lbPhotos=entry.photos; lbIndex=idx; lbCat=cat; lbEntryId=id;
-  showLbPhoto(); document.getElementById('lightbox').classList.add('open');
-}
-
-function showLbPhoto(){
-  document.getElementById('lb-img').src=lbPhotos[lbIndex];
-  document.getElementById('lb-counter').textContent=(lbIndex+1)+' / '+lbPhotos.length;
-}
-
-function lbNav(dir){ lbIndex=(lbIndex+dir+lbPhotos.length)%lbPhotos.length; showLbPhoto(); }
-
-async function lbDelete(){
-  if(!confirm('Delete this photo?'))return;
-  var entry=data[lbCat].find(function(e){return e.id===lbEntryId;});
-  if(entry){
-    var url=entry.photos[lbIndex];
-    entry.photos.splice(lbIndex,1);
-    await deletePhotoFromStorage(url);
-    sbFetch('/rest/v1/food?id=eq.'+lbEntryId,{method:'PATCH',body:JSON.stringify({photos:JSON.stringify(entry.photos)})}).catch(function(){});
-    saveLocal();
-    if(!entry.photos.length){closeLightbox();renderSection(lbCat);return;}
-    lbPhotos=entry.photos; lbIndex=Math.min(lbIndex,lbPhotos.length-1);
-    showLbPhoto(); renderSection(lbCat);
-  }
-}
-
-function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
-document.getElementById('lightbox').addEventListener('click',function(e){if(e.target===this)closeLightbox();});
-var lbTouchX=null;
-document.getElementById('lightbox').addEventListener('touchstart',function(e){lbTouchX=e.touches[0].clientX;},{passive:true});
-document.getElementById('lightbox').addEventListener('touchend',function(e){
-  if(lbTouchX===null)return;
-  var dx=e.changedTouches[0].clientX-lbTouchX;
-  if(Math.abs(dx)>50)lbNav(dx<0?1:-1);
-  lbTouchX=null;
-},{passive:true});
-document.addEventListener('keydown',function(e){
-  if(!document.getElementById('lightbox').classList.contains('open'))return;
-  if(e.key==='ArrowLeft')lbNav(-1);
-  if(e.key==='ArrowRight')lbNav(1);
-  if(e.key==='Escape')closeLightbox();
+var shotAt=0;
+function openShot(i){shotAt=i;var e=find(open);$('shot').innerHTML='<img src="'+esc(e.photos[i])+'" alt="Photo '+(i+1)+' of '+esc(e.title)+'"/><button class="round" style="left:16px" data-close aria-label="Close photo">'+X+'</button><button class="btn" data-drop>Delete photo</button>';show('shot');}
+$('shot').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-drop]'),e=find(open);if(!b||!e||!twice(b,'Tap again to delete'))return;
+  var u=e.photos.splice(shotAt,1)[0];send('PATCH',e.id,{photos:JSON.stringify(e.photos)});var p=u.split('/object/public/Photos/')[1];
+  if(p)fetch(SB_URL+'/storage/v1/object/Photos/'+p,{method:'DELETE',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).catch(function(){});
+  hide('shot');renderPlace();render();toast('Photo deleted');
 });
 
-// ---- MODAL ----
-function openModal(cat,id){
-  editingId=id;
-  modalPhotos=[];
-  document.getElementById('edit-cat').value=cat;
-  document.getElementById('modal-cat-label').textContent=tabLabels[cat];
-  if(id){
-    var e=data[cat].find(function(x){return x.id===id;});
-    document.getElementById('f-title').value=e.title;
-    document.getElementById('f-cat').value=cat;
-    document.getElementById('f-status').value=e.status;
-    document.getElementById('f-price').value=e.price||'';
-    document.getElementById('f-location').value=e.location||'';
-    modalItems=(e.items||[]).slice();
-    document.getElementById('f-thoughts').value=e.thoughts||'';
-    editRating=e.rating||0;
-    modalPhotos=(e.photos||[]).slice();
-  }else{
-    document.getElementById('f-title').value='';
-    document.getElementById('f-cat').value=cat;
-    document.getElementById('f-status').value='been';
-    document.getElementById('f-price').value='';
-    document.getElementById('f-location').value='';
-    modalItems=[];
-    document.getElementById('f-thoughts').value='';
-    editRating=0;
-    modalPhotos=[];
-  }
-  onCatChange(cat);
-  renderFoodItemsList();
-  updateRatingStars(editRating);
-  renderModalPreviews();
-  document.getElementById('modal-overlay').classList.add('open');
-  setTimeout(function(){document.getElementById('f-title').focus();},100);
+// ---- adding and editing ----
+var F=null; // what the open form is holding
+function itemsForm(){return '<ul class="items">'+F.items.map(function(i,k){return '<li><span>'+esc(i.name)+'</span>'+(+i.cal?'<em>'+(+i.cal)+' kcal</em>':'')+'<button type="button" class="icon" data-less="'+k+'" aria-label="Remove '+esc(i.name)+'">'+X+'</button></li>';}).join('')+'</ul>';}
+var ADDROW='<div class="addrow"><input class="field" data-dish placeholder="Dish" aria-label="Dish" enterkeyhint="done" autocomplete="off"/><input class="field" data-kcal inputmode="numeric" placeholder="kcal" aria-label="Calories, if you know them" autocomplete="off"/><button type="button" class="btn" data-more aria-label="Add dish">+</button></div>';
+function head(id,t){return '<div class="head"><h2 id="'+id+'">'+t+'</h2><button type="button" class="icon" data-close aria-label="Close">'+X+'</button></div>';}
+function pick(k,opts,on){return '<div class="pick" role="radiogroup" data-pick="'+k+'">'+opts.map(function(o){return '<button type="button" class="chip" role="radio" data-v="'+esc(o[0])+'" aria-checked="'+(o[0]===on)+'">'+o[1]+'</button>';}).join('')+'</div>';}
+function openEdit(e){
+  F=e?JSON.parse(JSON.stringify(e)):{id:null,cat:tab,title:'',status:'been',price:'',location:'',items:[],ordered:'',rating:0,thoughts:'',photos:[],visits:[]};F.kind='edit';drawEdit();show('edit-sheet');$('edit-sheet').scrollTop=0;
 }
-
-function onCatChange(cat){
-  var isHome=cat==='homemade';
-  var isOverseas=cat==='overseas';
-  document.getElementById('location-group').style.display=isHome?'none':'block';
-  document.getElementById('price-group').style.display=isHome?'none':'block';
-  document.getElementById('location-label').textContent=isOverseas?'Country / Where From':'Location / Area';
-  document.getElementById('f-location').placeholder=isOverseas?'e.g. Japan, Trinidad, JFK Duty Free...':'e.g. Bridgetown, St. Michael...';
-  var labels=isHome?homemadeStatusLabels:(isOverseas?overseasStatusLabels:statusLabels);
-  document.getElementById('opt-been').textContent=labels.been;
-  document.getElementById('opt-want').textContent=labels.want;
-  document.getElementById('opt-regular').textContent=labels.regular;
-  document.getElementById('opt-wouldnt').textContent=labels.wouldnt;
+function drawEdit(){
+  var c=F.cat,home=c==='homemade';
+  $('edit-form').innerHTML=head('e-title',F.id?'Edit':'Add a '+(home?'dish':c==='overseas'?'find':'place'))
+   +'<label class="lbl" for="f-title">Name</label><input class="field" id="f-title" data-k="title" value="'+esc(F.title)+'" autocomplete="off"/>'
+   +'<span class="lbl">Kind</span>'+pick('cat',CATS.map(function(x){return [x,NAME[x]];}),c)
+   +'<span class="lbl">Status</span>'+pick('status',Object.keys(ST).map(function(s){return [s,label(c,s)];}),F.status)
+   +(home?'':'<span class="lbl">Price</span>'+pick('price',[['$','$'],['$$','$$'],['$$$','$$$'],['$$$$','$$$$']],F.price)+'<label class="lbl" for="f-loc">'+(c==='overseas'?'Country or city':'Area')+'</label><input class="field" id="f-loc" data-k="location" value="'+esc(F.location)+'" autocomplete="off"/>')
+   +'<span class="lbl">'+(home?'What’s in it':'What you had')+'</span>'+itemsForm()+ADDROW+(F.ordered?'<textarea class="field" style="margin-top:10px" data-k="ordered" aria-label="What you had, in your words">'+esc(F.ordered)+'</textarea>':'')
+   +'<span class="lbl">Rating</span>'+rater(F.rating,'form')
+   +'<label class="lbl" for="f-th">What you thought</label><textarea class="field" id="f-th" data-k="thoughts">'+esc(F.thoughts)+'</textarea>'
+   +'<span class="lbl">Photos</span><div class="thumbs">'+F.photos.map(function(p,i){return '<span><img src="'+esc(p)+'" alt=""/><button type="button" data-unphoto="'+i+'" aria-label="Remove photo '+(i+1)+'">'+X+'</button></span>';}).join('')+'<label aria-label="Add photos">'+PLUS+'<input type="file" accept="image/*" multiple data-photos/></label></div>'
+   +'<div class="act row"><button class="btn go">Save</button></div>';
 }
-
-function closeModal(){document.getElementById('modal-overlay').classList.remove('open');editingId=null;modalPhotos=[];modalItems=[];}
-document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
-
-document.querySelectorAll('.rating-star').forEach(function(star){
-  star.addEventListener('click',function(){editRating=parseInt(this.getAttribute('data-v'));updateRatingStars(editRating);});
-  star.addEventListener('mouseover',function(){updateRatingStars(parseInt(this.getAttribute('data-v')));});
+function openVisit(vid){
+  var e=find(open),v=vid?e.visits.find(function(x){return x.id===vid;}):null;
+  F=v?JSON.parse(JSON.stringify(v)):{id:null,date:today(),items:[],ordered:'',rating:0,notes:''};F.items=F.items||[];F.kind='visit';drawVisit();show('visit-sheet');
+}
+function drawVisit(){
+  $('visit-form').innerHTML=head('v-title',F.id?'Edit visit':'Log a visit')
+   +'<label class="lbl" for="v-date">Date</label><input class="field" id="v-date" type="date" data-k="date" value="'+esc(F.date)+'"/>'
+   +'<span class="lbl">What you had</span>'+itemsForm()+ADDROW+(F.ordered?'<textarea class="field" style="margin-top:10px" data-k="ordered" aria-label="What you had, in your words">'+esc(F.ordered)+'</textarea>':'')
+   +'<span class="lbl">Rating</span>'+rater(F.rating,'form')+'<label class="lbl" for="v-notes">Notes</label><textarea class="field" id="v-notes" data-k="notes">'+esc(F.notes)+'</textarea>'
+   +'<div class="act row">'+(F.id?'<button type="button" class="btn warn" data-unvisit>Delete visit</button>':'')+'<button class="btn go">Save visit</button></div>';
+}
+function redraw(){var d=$(F.kind==='edit'?'edit-sheet':'visit-sheet'),y=d.scrollTop,q=['[data-dish]','[data-kcal]'],t=q.map(function(x){return d.querySelector(x).value;});F.kind==='edit'?drawEdit():drawVisit();q.forEach(function(x,i){d.querySelector(x).value=t[i];});d.scrollTop=y;}
+function more(form){var n=form.querySelector('[data-dish]'),k=form.querySelector('[data-kcal]');if(!n.value.trim())return false;F.items.push({name:n.value.trim(),cal:parseInt(k.value,10)||0});n.value=k.value='';return true;}
+['edit-form','visit-form'].forEach(function(id){
+  var f=$(id);
+  f.addEventListener('input',function(ev){var k=ev.target.dataset.k;if(k)F[k]=ev.target.value;});
+  f.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.matches('[data-dish],[data-kcal]')){ev.preventDefault();if(more(f)){redraw();f.querySelector('[data-dish]').focus({preventScroll:true});}}});
+  f.addEventListener('change',function(ev){if('photos' in ev.target.dataset){var form=F;addPhotos(ev.target,form.photos,function(){if(F===form&&$('edit-sheet').open)redraw();});}});
+  f.addEventListener('click',function(ev){
+    var b=ev.target.closest('button');if(!b)return;
+    if(b.closest('[data-rate]')){var n=rateTap(ev);F.rating=n===F.rating?0:n;return redraw();}
+    var p=b.closest('[data-pick]');if(p){var k=p.dataset.pick;F[k]=k==='price'&&F.price===b.dataset.v?'':b.dataset.v;return redraw();}
+    if('more' in b.dataset){if(more(f)){redraw();f.querySelector('[data-dish]').focus({preventScroll:true});}return;}
+    if(b.dataset.less){F.items.splice(+b.dataset.less,1);return redraw();}
+    if(b.dataset.unphoto){F.photos.splice(+b.dataset.unphoto,1);return redraw();}
+    if('unvisit' in b.dataset&&twice(b,'Tap again')){var e=find(open);e.visits=e.visits.filter(function(x){return x.id!==F.id;});send('PATCH',e.id,{visits:JSON.stringify(e.visits)});hide('visit-sheet');renderPlace();render();toast('Visit deleted');}
+  });
 });
-document.getElementById('rating-input').addEventListener('mouseleave',function(){updateRatingStars(editRating);});
-function updateRatingStars(val){
-  document.querySelectorAll('.rating-star').forEach(function(s){s.classList.toggle('filled',parseInt(s.getAttribute('data-v'))<=val);});
-}
+$('edit-form').addEventListener('submit',function(ev){
+  ev.preventDefault();more(this);F.title=F.title.trim();if(!F.title){redraw();$('f-title').focus();toast('Give it a name first');return;}
+  var e=F.id?find(F.id):null,n=e||{id:uid(),visits:[],createdAt:new Date().toISOString()},was=e&&e.cat;
+  ['cat','title','status','price','location','items','ordered','rating','thoughts','photos'].forEach(function(k){n[k]=typeof F[k]==='string'?F[k].trim():F[k];});
+  if(!e)data[n.cat].unshift(n);else if(was!==n.cat){data[was]=data[was].filter(function(x){return x!==e;});data[n.cat].unshift(n);}
+  if(e)send('PATCH',n.id,toRow(n));else send('POST',n.id,toRow(n));
+  hide('edit-sheet');if(!e){tab=n.cat;filter='all';query='';$('search').value='';}else renderPlace();render();toast(e?'Saved':'Added '+n.title);
+});
+$('visit-form').addEventListener('submit',function(ev){
+  ev.preventDefault();more(this);var e=find(open);if(!e)return;
+  var v={id:F.id||uid(),date:F.date||today(),items:F.items,ordered:F.ordered||'',rating:F.rating,notes:(F.notes||'').trim()},i=e.visits.findIndex(function(x){return x.id===v.id;});
+  if(i>-1)e.visits[i]=v;else e.visits.push(v);
+  if(e.visits.length>=2&&e.status==='been'||e.status==='want')e.status=e.visits.length>=2?'regular':'been';
+  send('PATCH',e.id,{visits:JSON.stringify(e.visits),status:e.status});hide('visit-sheet');renderPlace();render();toast('Visit saved');
+});
 
-function saveEntry(){
-  var originalCat=document.getElementById('edit-cat').value;
-  var newCat=document.getElementById('f-cat').value;
-  var title=document.getElementById('f-title').value.trim();
-  if(!title){document.getElementById('f-title').focus();return;}
-  var existing=editingId?(data[originalCat]||[]).find(function(e){return e.id===editingId;}):null;
-  var entry={
-    id:editingId||uid(),cat:newCat,title:title,
-    status:document.getElementById('f-status').value,
-    price:document.getElementById('f-price').value,
-    location:document.getElementById('f-location').value.trim(),
-    items:modalItems.slice(),
-    ordered:existing?existing.ordered||'':'',
-    rating:editRating,
-    thoughts:document.getElementById('f-thoughts').value.trim(),
-    photos:modalPhotos.slice(),
-    visits:existing?existing.visits||[]:[],
-    createdAt:existing?existing.createdAt:new Date().toISOString()
-  };
-  var sbRow={id:entry.id,cat:newCat,title:entry.title,status:entry.status,price:entry.price,location:entry.location,items:JSON.stringify(entry.items),ordered:entry.ordered,rating:entry.rating,thoughts:entry.thoughts,photos:JSON.stringify(entry.photos),visits:JSON.stringify(entry.visits||[])};
-  if(editingId){
-    // if category changed, remove from old cat and add to new
-    if(newCat!==originalCat){
-      data[originalCat]=data[originalCat].filter(function(e){return e.id!==editingId;});
-      data[newCat].unshift(entry);
-    }else{
-      var idx=data[originalCat].findIndex(function(e){return e.id===editingId;});
-      if(idx>-1)data[originalCat][idx]=entry;
-    }
-    sbFetch('/rest/v1/food?id=eq.'+editingId,{method:'PATCH',body:JSON.stringify(sbRow)}).catch(function(){});
-  }else{
-    data[newCat].unshift(entry);
-    sbFetch('/rest/v1/food',{method:'POST',body:JSON.stringify(sbRow)}).catch(function(){});
-  }
-  saveLocal();closeModal();
-  // re-render whatever tab is currently active
-  renderSection(currentTab);
-  updateStats();
+// ---- sheets, bar and the rest ----
+function show(id){var d=$(id);if(!d.open){d.tabIndex=-1;d.showModal();d.focus();}shade();}
+function hide(id){var d=$(id);if(d.open)d.close();shade();}
+function shade(){var o=!!document.querySelector('dialog[open]');document.documentElement.style.overflow=o?'hidden':'';try{if(parent!==window&&parent.glassSheet)parent.glassSheet(o);}catch(e){}}
+document.querySelectorAll('dialog').forEach(function(d){d.addEventListener('close',shade);d.addEventListener('click',function(ev){if(ev.target.closest('[data-close]')||(ev.target===d&&d.id!=='edit-sheet'&&d.id!=='visit-sheet'&&d.id!=='shot'))hide(d.id);});});
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-open],[data-tab],[data-filter],[data-add]');if(!b)return;
+  if(b.dataset.open)openPlace(b.dataset.open);else if(b.dataset.tab)setTab(b.dataset.tab);else if(b.dataset.filter){filter=b.dataset.filter;render();}else{open=null;openEdit();}});
+$('add').onclick=function(){open=null;openEdit();};
+$('search').addEventListener('input',function(){query=this.value;filter='all';render();});
+$('sync').onclick=function(){load();};
+$('menu-btn').onclick=function(){var a=all(),r=a.filter(function(e){return e.status==='regular';}).length,w=a.filter(function(e){return e.status==='want';}).length;$('m-sum').textContent=a.length+' places, '+r+' regular'+(r===1?'':'s')+(w?', '+w+' still to try':'')+'.';show('menu-sheet');};
+$('export').onclick=function(){var b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ahmads-food-backup-'+today()+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);};
+$('import').onclick=function(){$('import-input').click();};
+$('import-input').onchange=async function(){
+  var f=this.files[0];this.value='';if(!f)return;var d=parse(await f.text(),null);if(!d||!Array.isArray(d.restaurants)){toast('That isn’t a Food backup file');return;}
+  var n=0;CATS.forEach(function(c){(d[c]||[]).forEach(function(x){if(!x.id||find(x.id))return;var e=Object.assign({title:'',status:'been',price:'',location:'',ordered:'',rating:0,thoughts:''},x,{cat:c,items:x.items||[],photos:x.photos||[],visits:x.visits||[]});data[c].push(e);queue.push({m:'POST',id:e.id,b:toRow(e)});n++;});});
+  keep();hide('menu-sheet');render();flush();toast(n?'Brought back '+n+(n===1?' place':' places'):'Everything in that file is already here');
+};
+function fitBar(){var n=0;try{if(parent!==window&&parent.foodUnderBar&&parent.glassBar)n=parent.glassBar();}catch(e){}document.documentElement.style.setProperty('--bar',n+'px');}
+fitBar();addEventListener('resize',fitBar);
+if('IntersectionObserver' in window){
+  new IntersectionObserver(function(x){$('tabs').classList.toggle('stuck',x[0].intersectionRatio<1&&x[0].boundingClientRect.top<2);},{threshold:[1],rootMargin:'-1px 0px 9999px 0px'}).observe($('tabs'));
 }
-
-function deleteEntry(cat,id){
-  if(!confirm('Remove this place? This cannot be undone.'))return;
-  data[cat]=data[cat].filter(function(e){return e.id!==id;});
-  saveLocal();renderSection(cat);
-  sbFetch('/rest/v1/food?id=eq.'+id,{method:'DELETE'}).catch(function(){});
-}
-
-function clickCardStar(event,cat,id,i){
-  var rect=event.currentTarget.getBoundingClientRect();
-  var val=(event.clientX-rect.left<rect.width/2)?i-0.5:i;
-  quickRate(cat,id,val);
-}
-function quickRate(cat,id,r){
-  var e=data[cat].find(function(x){return x.id===id;});
-  if(!e)return;
-  e.rating=r;saveLocal();renderSection(cat);
-  sbFetch('/rest/v1/food?id=eq.'+id,{method:'PATCH',body:JSON.stringify({rating:r})}).catch(function(){});
-}
-
-function updateStats(){
-  var all=[].concat(data.restaurants,data.desserts,data.cafes,data.street,data.caterers,data.homemade,data.overseas);
-  document.getElementById('st-total').textContent=all.length;
-  document.getElementById('st-been').textContent=all.filter(function(e){return e.status==='been';}).length;
-  document.getElementById('st-want').textContent=all.filter(function(e){return e.status==='want';}).length;
-  document.getElementById('st-regular').textContent=all.filter(function(e){return e.status==='regular';}).length;
-  document.getElementById('st-wouldnt').textContent=all.filter(function(e){return e.status==='wouldnt';}).length;
-}
-
-function exportData(){
-  var exportData=JSON.parse(JSON.stringify(data));
-  ['restaurants','desserts','cafes','street','caterers','homemade','overseas'].forEach(function(cat){exportData[cat].forEach(function(e){e.photos=[];});});
-  var blob=new Blob([JSON.stringify(exportData,null,2)],{type:'application/json'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='ahmads-food-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  a.click();URL.revokeObjectURL(a.href);
-}
-async function importData(event){
-  var file=event.target.files[0];if(!file)return;
-  var reader=new FileReader();
-  reader.onload=async function(e){
-    try{
-      var imported=JSON.parse(e.target.result);
-      if(imported.restaurants!==undefined){
-        var cats=['restaurants','desserts','cafes','street','caterers','homemade','overseas'];
-        for(var c=0;c<cats.length;c++){
-          var cat=cats[c];
-          for(var i=0;i<(imported[cat]||[]).length;i++){
-            var item=imported[cat][i];
-            try{sbFetch('/rest/v1/food',{method:'POST',body:JSON.stringify({id:item.id,cat:cat,title:item.title,status:item.status,price:item.price||'',location:item.location||'',items:JSON.stringify(item.items||[]),ordered:item.ordered||'',rating:item.rating||0,thoughts:item.thoughts||'',visits:JSON.stringify(item.visits||[])})}).catch(function(){});}catch(ex){}
-          }
-        }
-        await load();renderSection(currentTab);
-        alert('Data restored!');
-      }
-    }catch(err){alert('Could not read file');}
-  };
-  reader.readAsText(file);event.target.value='';
-}
-
-load().then(function(){renderSection('restaurants');});
+addEventListener('online',function(){load();});
+document.addEventListener('visibilitychange',function(){document.body.classList.toggle('asleep',document.hidden);if(!document.hidden&&queue.length)flush();});
+local();render();load();
 </script>
 </body>
 </html>
